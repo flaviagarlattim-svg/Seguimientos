@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Viajero · Seguimiento estrategia A&amp;B por sede</title>
+<link rel="stylesheet" href="estilos.css">
+<script src="d3.min.js"></script>
+</head>
+<body>
+<div class="cr" id="reporte">
+  <div class="cr-construccion" data-sede-excluir="Cali|Medellín|Bogotá" role="note">EN CONSTRUCCIÓN</div>
+  <div class="cr-logo"><span>VIAJERO</span><small>HOSTELS</small></div>
+  <h1>Viajero <span data-draw="sede-nombre">—</span> · Seguimiento de la estrategia A&amp;B</h1>
+  <p class="cr-sub">Agosto a diciembre 2026 · Noviembre completo y avance de diciembre (datos hasta el 13-dic) · Bloque A: días 1 al 13 de cada mes · Bloque B: mes completo y promedio diario · Solo grupos A&amp;B · Actualizado: 14 de diciembre de 2026</p>
+
+  <aside class="cr-side" aria-label="Filtro de sede y accesos rápidos">
+    <div class="cr-sede-bar">
+      <label for="sel-sede">Sede</label>
+      <select id="sel-sede" class="cr-sede-sel">
+        <option>Bogotá</option><option>Cali</option><option>Cartagena</option><option>Getsemaní</option><option>Guatapé</option>
+        <option>Medellín</option><option>Salento</option><option>San Andrés</option><option>Santa Marta</option><option>Tayrona</option>
+      </select>
+      <span class="cr-sede-hint">Todas las secciones se filtran por la sede elegida.</span>
+    </div>
+    <div class="cr-nav-tit">ACCESO RÁPIDO</div>
+    <nav class="cr-nav">
+      <a href="#s-resumen">Resumen</a><a href="#s-huespedes">1 · Huéspedes</a><a href="#s-desayunos">2 · Desayunos y bebidas</a>
+      <a href="#s-tarde">3 · Almuerzo y cena</a><a href="#s-licor">4 · Licor (bar)</a><a href="#s-pasos">Siguientes pasos</a>
+    </nav>
+  </aside>
+
+  <div class="cr-notas-sede">
+    <p data-sede="Cali"><b>Nota de la sede:</b> en Cali el ajuste de precios y el cambio de carta de desayunos se hicieron en la última semana de octubre (carta nueva en el POS desde el 24 de octubre).</p>
+    <p data-sede="Getsemaní|Salento"><b>Nota de la sede:</b> en Getsemaní y Salento el cambio de desayunos se hizo a principios de noviembre.</p>
+    <p data-sede="Bogotá"><b>Nota de la sede:</b> el 11 de diciembre se hizo el cambio de carta en Bogotá; la nueva estrategia empieza desde esa fecha.</p>
+    <p data-sede="Cartagena"><b>Nota de la sede:</b> no hay ventas cargadas del 11 al 13 de diciembre; el comparativo de diciembre de Cartagena va del 1 al 10 en todos los meses.</p>
+  </div>
+
+  <p class="cr-lead" data-sede="Cali">Con <span data-v="noches|var_oct|varabs">—</span> menos PAX que en octubre, la venta A&amp;B de los primeros 30 días de noviembre sube <span data-v="@total|var_oct|var">—</span> frente a los mismos días de octubre. El crecimiento viene de los <b>desayunos</b> y del <b>licor</b>; la <b>tarde</b> (almuerzo y cena) sube levemente frente a octubre, pero sigue por debajo de agosto y septiembre.</p>
+  <p class="cr-lead" data-sede="Getsemaní">Con <span data-v="noches|var_oct|varabs">—</span> más PAX que en octubre, la venta A&amp;B de los primeros 30 días de noviembre sube <span data-v="@total|var_oct|var">—</span> frente a los mismos días de octubre. Crecen los tres bloques: los <b>desayunos</b> (<span data-v="blk_man|var_oct|var">—</span>) con la carta nueva y el prepago, la <b>tarde</b> (<span data-v="blk_tarde|var_oct|var">—</span>) y el <b>licor</b> (<span data-v="blk_licor|var_oct|var">—</span>), este con precios más bajos y las promos del Sunset. El ticket A&amp;B por PAX sube <span data-v="tk_total|var_oct|var">—</span> vs octubre: la mayor parte del crecimiento viene de más huéspedes y más unidades vendidas.</p>
+
+  <p class="cr-note" style="margin:0 0 var(--gap-md)">En todos los gráficos la barra muestra la venta en pesos y encima o al lado se indican las unidades vendidas (en el bloque B, por día).</p>
+
+  <div class="cr-box" style="margin:0 0 var(--gap-xl);max-width:560px">
+    <h3 class="cr-h-up" style="margin-top:0">Cifras principales</h3>
+    <div class="cr-tw"><table class="cr-t">
+      <thead><tr><th>Indicador</th><th>Nov 1–30</th><th>vs oct 1–30</th><th>Dic 1–13</th><th>vs nov 1–13</th></tr></thead>
+      <tbody>
+        <tr><td>Venta A&amp;B total</td><td><span data-v="@total|nov|m">—</span></td><td><span data-v="@total|var_oct|var">—</span></td><td><span data-v="@total|a_dic|m">—</span></td><td><span data-v="@total|a_var|var">—</span></td></tr>
+        <tr><td>PAX</td><td><span data-v="noches|nov|int">—</span></td><td><span data-v="noches|var_oct|var">—</span></td><td><span data-v="noches|a_dic|int">—</span></td><td><span data-v="noches|a_var|var">—</span></td></tr>
+        <tr><td>Desayunos (uds)</td><td><span data-v="des_uds|nov|int">—</span></td><td><span data-v="des_uds|var_oct|var">—</span></td><td><span data-v="des_uds|a_dic|int">—</span></td><td><span data-v="des_uds|a_var|var">—</span></td></tr>
+        <tr><td>Venta de desayunos</td><td><span data-v="des_venta|nov|m">—</span></td><td><span data-v="des_venta|var_oct|var">—</span></td><td><span data-v="des_venta|a_dic|m">—</span></td><td><span data-v="des_venta|a_var|var">—</span></td></tr>
+        <tr><td>Tarde</td><td><span data-v="tarde_total|nov|m">—</span></td><td><span data-v="tarde_total|var_oct|var">—</span></td><td><span data-v="tarde_total|a_dic|m">—</span></td><td><span data-v="tarde_total|a_var|var">—</span></td></tr>
+        <tr><td>Licor</td><td><span data-v="lic_total|nov|m">—</span></td><td><span data-v="lic_total|var_oct|var">—</span></td><td><span data-v="lic_total|a_dic|m">—</span></td><td><span data-v="lic_total|a_var|var">—</span></td></tr>
+      </tbody></table></div>
+  </div>
+
+  <!-- RESUMEN -->
+  <section id="s-resumen">
+    <div class="cr-num">Panorama general</div>
+    <h2>Venta por bloque</h2>
+    <div class="cr-concl" style="margin:0 0 var(--gap-lg)"><h3>Conclusiones · avance de diciembre (días 1–13)</h3><ul data-draw="li" data-grupo="dcl_res"></ul></div>
+    <details class="cr-grpA">
+      <summary class="cr-part"><span class="cr-tag">A</span><div><b>Comparativo parcial</b>Días 1 al 13 de cada mes, de agosto a diciembre, para comparar diciembre en igualdad de condiciones.</div></summary>
+      <div class="cr-cards">
+        <div class="cr-card"><div class="cr-card-l">Venta A&amp;B total · dic 1–13</div><div class="cr-card-v"><span data-v="@total|nov|m">—</span></div><div class="cr-card-d"><span data-v="@total|var_oct|var">—</span> vs nov 1–13 · <span data-v="@total|var_prom|var">—</span> vs prom. sep–nov</div></div>
+        <div class="cr-card"><div class="cr-card-l">PAX (huéspedes)</div><div class="cr-card-v"><span data-v="noches|nov|int">—</span></div><div class="cr-card-d"><span data-v="noches|var_oct|var">—</span> vs nov 1–13 · <span data-v="noches|var_prom|var">—</span> vs prom. sep–nov</div></div>
+        <div class="cr-card"><div class="cr-card-l">Mañana: desayunos + bebidas</div><div class="cr-card-v"><span data-v="blk_man|nov|m">—</span></div><div class="cr-card-d"><span data-v="blk_man|var_oct|var">—</span> vs nov 1–13 · <span data-v="blk_man|var_prom|var">—</span> vs prom. sep–nov</div></div>
+        <div class="cr-card"><div class="cr-card-l">Tarde: platos + bebidas sin alcohol</div><div class="cr-card-v"><span data-v="blk_tarde|nov|m">—</span></div><div class="cr-card-d"><span data-v="blk_tarde|var_oct|var">—</span> vs nov 1–13 · <span data-v="blk_tarde|var_prom|var">—</span> vs prom. sep–nov</div></div>
+        <div class="cr-card"><div class="cr-card-l">Licor (bar + tienda)</div><div class="cr-card-v"><span data-v="blk_licor|nov|m">—</span></div><div class="cr-card-d"><span data-v="blk_licor|var_oct|var">—</span> vs nov 1–13 · <span data-v="blk_licor|var_prom|var">—</span> vs prom. sep–nov</div></div>
+      </div>
+      <div class="cr-box">
+        <h3>Venta por bloque y mes (días 1–13)</h3>
+        <div class="cr-leg"><span><i data-ci="0"></i>Mañana</span><span><i data-ci="1"></i>Tarde</span><span><i data-ci="2"></i>Licor</span></div>
+        <div class="cr-chart" data-draw="gbar" data-keys="blk_man,blk_tarde,blk_licor" data-units="u_blk_man,u_blk_tarde,u_blk_licor" data-names="Mañana|Tarde|Licor" data-fmt="m" data-h="280"></div>
+      </div>
+    </details>
+    <div class="cr-part cr-part-b"><span class="cr-tag cr-tag-b">B</span><div><b>Mes completo</b>Agosto (30 días), septiembre y octubre completos; noviembre completo y diciembre con 13 días (hasta el 13-dic). Como los meses tienen distinta duración, la comparación justa es el promedio diario.</div></div>
+    <div class="cr-box">
+      <h3>Promedio diario de venta por bloque y mes</h3>
+      <div class="cr-leg"><span><i data-ci="0"></i>Mañana</span><span><i data-ci="1"></i>Tarde</span><span><i data-ci="2"></i>Licor</span></div>
+      <div class="cr-chart" data-draw="gbar" data-keys="mes_res_man,mes_res_tarde,mes_res_licor" data-units="u_mes_res_man,u_mes_res_tarde,u_mes_res_licor" data-names="Mañana|Tarde|Licor" data-fields="pd_ago,pd_sep,pd_oct,pd_nov" data-fmt="m" data-h="260"></div>
+    </div>
+    <div class="cr-box" style="margin-top:var(--gap-lg)"><h3>Ticket por PAX · total A&amp;B · mes completo</h3><p class="cr-note" style="margin:0 0 var(--gap-md)">Venta A&amp;B del mes (mañana + tarde + licor) ÷ PAX (huéspedes) del mes. Noviembre vs octubre: <b><span data-v="tk_total|var_oct|var">—</span></b></p><div class="cr-tk-grid"><div class="cr-tk-c"><div class="cr-card-l">Agosto (30 días)</div><div class="cr-card-v"><span data-v="tk_total|ago|cop">—</span></div><div class="cr-card-d">Venta <span data-v="tk_total|v_ago|m">—</span> ÷ <span data-v="tk_total|n_ago|int">—</span> PAX</div></div><div class="cr-tk-c"><div class="cr-card-l">Septiembre (30 días)</div><div class="cr-card-v"><span data-v="tk_total|sep|cop">—</span></div><div class="cr-card-d">Venta <span data-v="tk_total|v_sep|m">—</span> ÷ <span data-v="tk_total|n_sep|int">—</span> PAX</div></div><div class="cr-tk-c"><div class="cr-card-l">Octubre (31 días)</div><div class="cr-card-v"><span data-v="tk_total|oct|cop">—</span></div><div class="cr-card-d">Venta <span data-v="tk_total|v_oct|m">—</span> ÷ <span data-v="tk_total|n_oct|int">—</span> PAX</div></div><div class="cr-tk-c"><div class="cr-card-l">Noviembre (30 días)</div><div class="cr-card-v"><span data-v="tk_total|nov|cop">—</span></div><div class="cr-card-d">Venta <span data-v="tk_total|v_nov|m">—</span> ÷ <span data-v="tk_total|n_nov|int">—</span> PAX</div></div><div class="cr-tk-c cr-tk-hoy"><div class="cr-card-l">Diciembre (13 días)</div><div class="cr-card-v"><span data-v="tk_total|dic|cop">—</span></div><div class="cr-card-d"><span data-v="tk_total|var_dic|var">—</span> vs noviembre · <span data-v="tk_total|n_dic|int">—</span> PAX</div></div></div></div>
+    <div class="cr-box" style="margin-top:var(--gap-lg)">
+      <h3>Ticket por PAX por bloque</h3>
+      <div class="cr-tw"><table class="cr-t"><thead><tr><th>Bloque</th><th>Ago</th><th>Sep</th><th>Oct</th><th>Nov (30 d)</th><th>Dic (13 d)</th><th>Dic vs Nov</th></tr></thead>
+        <tbody data-draw="tbl" data-grupo="ticket" data-fmt="cop" data-cols="ago,sep,oct,nov,dic,var_dic"></tbody></table></div>
+    </div>
+    <div class="cr-box" style="margin-top:var(--gap-lg)"><h3>Totales del mes completo y promedio diario</h3><div class="cr-tw"><table class="cr-t"><thead><tr><th>Indicador</th><th>Ago</th><th>Sep</th><th>Oct</th><th>Nov</th><th>Dic (13 días)</th><th>Prom/día Nov</th><th>Prom/día Dic</th><th>Var. prom/día Dic vs Nov</th></tr></thead><tbody data-draw="tbl" data-grupo="mes_res" data-fmt="m" data-cols="ago,sep,oct,nov,dic,pd_nov,pd_dic,var_pdd"></tbody></table></div></div>
+  </section>
+
+  <!-- 1 HUESPEDES -->
+  <section class="cr-sec" id="s-huespedes">
+    <div class="cr-num">Sección 1</div>
+    <h2>Perfil de huéspedes por nacionalidad</h2>
+    <p class="cr-sub">Principales nacionalidades por mes, con la cantidad de huéspedes y su participación sobre el total del mes.</p>
+    <div class="cr-grid2">
+      <div class="cr-box"><h3>Agosto</h3><div class="cr-chart" data-draw="nac" data-month="ago"></div></div>
+      <div class="cr-box"><h3>Septiembre</h3><div class="cr-chart" data-draw="nac" data-month="sep"></div></div>
+      <div class="cr-box"><h3>Octubre</h3><div class="cr-chart" data-draw="nac" data-month="oct"></div></div>
+      <div class="cr-box"><h3>Noviembre</h3><div class="cr-chart" data-draw="nac" data-month="nov"></div></div>
+      <div class="cr-box"><h3>Diciembre (avance, huéspedes del 1 al 7)</h3><div class="cr-chart" data-draw="nac" data-month="dic"></div></div>
+    </div>
+    <div class="cr-concl" data-sede="Cali"><h3>Conclusiones · noviembre</h3><ul><li><b>Cambia la nacionalidad principal.</b> Israel lideró de agosto a octubre (<span data-v="nac_israel|pct_ago|pct">—</span>, <span data-v="nac_israel|pct_sep|pct">—</span> y <span data-v="nac_israel|pct_oct|pct">—</span> de los huéspedes). En noviembre baja a <span data-v="nac_israel|pct_nov|pct">—</span> (<span data-v="nac_israel|nov|int">—</span> huéspedes) y Colombia pasa al primer lugar, prácticamente empatada con Israel, con <span data-v="nac_colombia|pct_nov|pct">—</span> (<span data-v="nac_colombia|nov|int">—</span>).</li>
+<li><b>La mezcla de nacionalidades se reparte más en noviembre:</b> ninguna supera el 15%. Colombia pesó <span data-v="nac_colombia|pct_ago|pct">—</span> en agosto, <span data-v="nac_colombia|pct_sep|pct">—</span> en septiembre, <span data-v="nac_colombia|pct_oct|pct">—</span> en octubre y <span data-v="nac_colombia|pct_nov|pct">—</span> en noviembre.</li>
+<li><b>Europa y Estados Unidos ganan peso en noviembre.</b> Reino Unido sube al tercer lugar con <span data-v="nac_reino_unido|pct_nov|pct">—</span>; Francia (<span data-v="nac_francia|pct_nov|pct">—</span>) y Alemania (<span data-v="nac_alemania|pct_nov|pct">—</span>) también suben frente a los meses anteriores. Estados Unidos llega a <span data-v="nac_estados_unidos|pct_nov|pct">—</span>.</li></ul></div>
+<div class="cr-concl" data-sede="Getsemaní"><h3>Conclusiones · noviembre</h3><ul><li><b>Colombia lidera los cuatro meses:</b> <span data-v="nac_colombia|pct_ago|pct">—</span> en agosto, <span data-v="nac_colombia|pct_sep|pct">—</span> en septiembre y <span data-v="nac_colombia|pct_oct|pct">—</span> en octubre; en noviembre baja a <span data-v="nac_colombia|pct_nov|pct">—</span> (<span data-v="nac_colombia|nov|int">—</span> huéspedes).</li>
+<li><b>En noviembre gana peso Latinoamérica:</b> Argentina sube al segundo lugar (<span data-v="nac_argentina|pct_nov|pct">—</span>) y Brasil llega a <span data-v="nac_brasil|pct_nov|pct">—</span>; Estados Unidos también sube a <span data-v="nac_estados_unidos|pct_nov|pct">—</span>.</li>
+<li><b>Brasil está en el top en tres de los cuatro meses</b> (agosto, septiembre y noviembre).</li>
+<li><b>La mezcla extranjera cambia mes a mes:</b> en agosto predominan España, Italia y Francia; en octubre, Alemania, Países Bajos y Reino Unido; en noviembre, Argentina, Estados Unidos y Brasil.</li></ul></div>
+
+    <div class="cr-concl"><h3>Conclusiones · avance de diciembre</h3><ul data-draw="li" data-grupo="dcl_hue"></ul></div>
+  </section>
+
+  <!-- 2 DESAYUNOS -->
+  <section class="cr-sec" id="s-desayunos">
+    <div class="cr-num">Sección 2</div>
+    <h2>Desayunos y bebidas de la mañana <a class="cr-link" href="https://emmauribediaz-coder.github.io/DashboardventasCol/" target="_blank" rel="noopener">Ver dashboard detallado de A&amp;B ↗</a></h2>
+    <p class="cr-sub">Franja desde las 6:00 am hasta el fin del horario de desayuno de la sede (Cali: 1:00 pm), centro Restaurante-Bar (en Salento, recepción). Desayunos sin cortesías; venta neta de la hoja VENTAS, después de descuentos, con los prepagados valorados y los incluidos en $0.</p>
+    <div class="cr-box cr-util" data-sede-excluir="Cali" style="margin-top:var(--gap-lg)">
+      <h3 class="cr-h-up">Carta de desayunos: precio, costo y margen por plato</h3>
+      <p class="cr-note" data-sede="Medellín|Santa Marta">Costos de receta compartidos por A&amp;B; precios sacados del POS de noviembre (precio sin impuesto más frecuente; precio de carta ≈ × 1,08).</p>
+      <p class="cr-note" data-sede="Bogotá"><b>Carta nueva desde el 11 de diciembre.</b> Costos de receta compartidos por A&amp;B y precios del POS del 11 al 13-dic. Huevos al gusto usa el promedio de las recetas de hogao, queso y jamón (el POS no distingue la versión). La utilidad de agosto a noviembre usa los costos de la carta anterior.</p>
+      <p class="cr-note" data-sede="San Andrés">Costos de receta compartidos por A&amp;B (10-dic); precios sacados del POS de noviembre (precio sin impuesto más frecuente; precio de carta ≈ × 1,08). «Desayuno aguacate» corresponde a Huevos con guacamole del POS.</p>
+      <p class="cr-note" data-sede="Cartagena|Guatapé|Tayrona"><b>Falta el costo de receta de esta sede:</b> por ahora se muestran los precios de venta de cada desayuno, sacados del POS de noviembre (precio sin impuesto más frecuente; precio de carta ≈ × 1,08). Con los costos se calcula la utilidad y el margen.</p>
+      <p class="cr-note" data-sede="Getsemaní">Precios y costos de receta vigentes desde el 1 de noviembre. Utilidad = precio sin impuesto − costo de receta.</p>
+      <p class="cr-note" data-sede="Salento">Precios y costos de receta vigentes desde noviembre; el precio sin impuesto es el precio de carta ÷ 1,08. Utilidad = precio sin impuesto − costo de receta.</p>
+      <div class="cr-tw"><table class="cr-t"><thead><tr><th>Desayuno</th><th>Precio carta</th><th>Precio sin imp.</th><th>Costo receta</th><th>Utilidad por plato</th><th>Margen</th><th>Food cost</th></tr></thead>
+        <tbody data-draw="tbl" data-grupo="carta_des" data-sort="costo" data-cols="precio_carta,precio_neto,costo,utilidad,margen,food_cost" data-colfmt="cop,cop,cop,cop,pct,pct"></tbody></table></div>
+      <div class="cr-cards cr-meta-cards" data-sede="Medellín|Getsemaní|Bogotá|San Andrés">
+        <div class="cr-card"><div class="cr-card-l">Utilidad bruta de desayunos · noviembre</div><div class="cr-card-v"><span data-v="carta_util_mes|utilidad|m">—</span></div><div class="cr-card-d">Margen <span class="cr-pill"><span data-v="carta_util_mes|margen|pct">—</span></span></div></div>
+        <div class="cr-card"><div class="cr-card-l">Venta de desayunos valorada</div><div class="cr-card-v"><span data-v="carta_util_mes|venta|m">—</span></div><div class="cr-card-d"><span data-v="carta_util_mes|uds|int">—</span> desayunos, de ellos <span data-v="carta_util_mes|pre_uds|int">—</span> prepagados (<span data-sede-excluir="San Andrés">$24.000</span><span data-sede="San Andrés">$20.000</span> con impuesto)</div></div>
+        <div class="cr-card"><div class="cr-card-l">Costo de receta</div><div class="cr-card-v"><span data-v="carta_util_mes|costo|m">—</span></div><div class="cr-card-d">Unidades vendidas × costo de cada plato</div></div>
+      </div>
+      <div data-sede="Medellín|Getsemaní|Bogotá|San Andrés" style="margin:var(--gap-md) 0">
+        <h3>Utilidad bruta de desayunos por mes (mes completo)</h3>
+        <div class="cr-tw"><table class="cr-t"><thead><tr><th>Mes</th><th>Desayunos</th><th>Prepagados</th><th>Venta valorada</th><th>Costo</th><th>Utilidad bruta</th><th>Margen</th><th>Utilidad por desayuno</th><th>Utilidad por día</th></tr></thead>
+          <tbody data-draw="tbl" data-grupo="util_hist_des" data-cols="uds,pre_uds,venta,costo,utilidad,margen,util_u,util_dia" data-colfmt="int,int,m,m,m,pct,cop,cop"></tbody></table></div>
+        <p class="cr-note"><span data-sede="Medellín">Misma carta y mismos costos de agosto a noviembre.</span><span data-sede="San Andrés">Mismos costos de agosto a noviembre; prepagados a $20.000 con impuesto ($18.519 sin impuesto). En septiembre no hubo servicio de desayunos por el cierre del rooftop.</span><span data-sede="Bogotá">Agosto a noviembre con la carta y los costos anteriores; diciembre con la carta anterior hasta el 10-dic y la nueva desde el 11-dic (prepagados a $24.000 hasta el 10-dic y $25.000 desde el 11-dic). Waffle con fruta no tiene costo todavía y queda fuera; los incluidos van en $0.</span><span data-sede="Getsemaní">Agosto a octubre con los costos de la carta anterior; noviembre y diciembre con los de la carta nueva (desde el 1 de noviembre). Cortesías fuera.</span> Agosto con 30 días en los datos; diciembre hasta el 13-dic.</p>
+      </div>
+      <div class="cr-cards cr-meta-cards" data-sede="Getsemaní|Salento|Santa Marta|Medellín|Bogotá|San Andrés">
+        <div class="cr-card"><div class="cr-card-l">Utilidad promedio por plato</div><div class="cr-card-v"><span data-v="carta_promedio|utilidad|cop">—</span></div><div class="cr-card-d">Promedio simple de la carta</div></div>
+        <div class="cr-card"><div class="cr-card-l">Margen bruto de la carta</div><div class="cr-card-v"><span data-v="carta_promedio|margen|pct">—</span></div><div class="cr-card-d">Food cost: <span data-v="carta_promedio|food_cost|pct">—</span></div></div>
+      </div>
+      <ul class="cr-ul" data-sede="Medellín">
+        <li>El <b>Desayuno Paisa</b> es el plato que más deja (<span data-v="carta_paisa|utilidad|cop">—</span> por plato, margen <span data-v="carta_paisa|margen|pct">—</span>).</li>
+        <li>El <b>Americano</b>, el más vendido, tiene la receta más cara (<span data-v="carta_americano|costo|cop">—</span>) y un margen de <span data-v="carta_americano|margen|pct">—</span>.</li>
+        <li><b>Huevos y sándwich</b> tiene el margen más bajo (<span data-v="carta_huevos_y_sandwich|margen|pct">—</span>): se vende a $19.000 con un costo de <span data-v="carta_huevos_y_sandwich|costo|cop">—</span>, parecido al de platos de $28.000–$30.000.</li>
+      </ul>
+      <ul class="cr-ul" data-sede="Santa Marta">
+        <li>El <b>Bowl de frutas con yogurt</b> es el plato que más deja (<span data-v="carta_bowl_de_frutas_con_yogurt|utilidad|cop">—</span> por plato, margen <span data-v="carta_bowl_de_frutas_con_yogurt|margen|pct">—</span>) porque su receta es la más barata.</li>
+        <li>El <b>Americano</b> es el más vendido y el de mayor precio, pero tiene la receta más cara (<span data-v="carta_americano|costo|cop">—</span>) y el margen más bajo (<span data-v="carta_americano|margen|pct">—</span>).</li>
+      </ul>
+      <ul class="cr-ul" data-sede="Salento">
+        <li>La <b>Tostada con aguacate y huevo</b> es el plato que más deja (<span data-v="carta_tostada_con_aguacate_y_huevo|utilidad|cop">—</span> por plato, margen <span data-v="carta_tostada_con_aguacate_y_huevo|margen|pct">—</span>), seguida del Bowl de frutas: los dos se venden a $22.000.</li>
+        <li>Los <b>Pancakes</b> tienen el costo más alto de la carta (<span data-v="carta_pancakes|costo|cop">—</span>) y se venden a $18.000: su margen es el más bajo (<span data-v="carta_pancakes|margen|pct">—</span>, food cost <span data-v="carta_pancakes|food_cost|pct">—</span>).</li>
+        <li>Entre los platos de $18.000, el <b>Desayuno americano</b> es el que más deja porque su receta es la más barata (<span data-v="carta_desayuno_americano|costo|cop">—</span>).</li>
+      </ul>
+      <ul class="cr-ul" data-sede="Bogotá">
+        <li>En la carta nueva, <b>Huevos y tostadas</b> es el plato que más deja (<span data-v="carta_huevos_y_tostadas|utilidad|cop">—</span> por plato, margen <span data-v="carta_huevos_y_tostadas|margen|pct">—</span>): su receta bajó de $7.073 a $5.013.</li>
+        <li>El <b>Bowl de frutas</b> mejora mucho: la receta baja de $10.838 a $7.215 y el margen sube a <span data-v="carta_bowl_de_fruta|margen|pct">—</span>.</li>
+        <li>Los platos de $22.000 (Bagel aguacate, Huevos al gusto y Pancakes) dejan menos, unos $13.300–$13.800 por plato: el Bagel aguacate pasa de unos $18.400 a <span data-v="carta_bagel_aguacate_y_tomate|utilidad|cop">—</span> por plato porque bajó el precio y el costo se mantuvo.</li>
+      </ul>
+      <ul class="cr-ul" data-sede="Getsemaní">
+        <li>La <b>Tostada con aguacate</b> es el plato que más deja (<span data-v="carta_tostada_con_aguacate|utilidad|cop">—</span> por plato, margen <span data-v="carta_tostada_con_aguacate|margen|pct">—</span>).</li>
+        <li>El <b>Bowl de frutas</b> tiene el costo más alto (<span data-v="carta_bowl_de_frutas|costo|cop">—</span>) y el margen más bajo (<span data-v="carta_bowl_de_frutas|margen|pct">—</span>).</li>
+        <li>Entre los platos de $25.000, la <b>Arepa de huevo</b> deja más que Huevos al gusto y Pancakes porque su receta cuesta menos.</li>
+      </ul>
+      <div data-sede="Getsemaní|Bogotá" style="margin-top:var(--gap-lg)">
+        <h3>Platos que siguen en la carta: antes vs ahora (por desayuno)</h3>
+        <div class="cr-tw"><table class="cr-t"><thead><tr><th>Desayuno</th><th>Precio antes</th><th>Costo antes</th><th>Utilidad antes</th><th>Margen antes</th><th>Precio ahora</th><th>Costo ahora</th><th>Utilidad ahora</th><th>Margen ahora</th></tr></thead>
+          <tbody data-draw="tbl" data-grupo="get_ant_ahora" data-cols="precio_ant,costo_ant,util_u_ant,margen_ant,precio_nue,costo_nue,util_u_nue,margen_nue" data-colfmt="cop,cop,cop,pct,cop,cop,cop,pct"></tbody></table></div>
+        <ul class="cr-ul" data-sede="Bogotá">
+          <li>Con la carta nueva bajan los costos de Huevos y tostadas y del Bowl de frutas, y suben un poco los de los bagels y el waffle de yuca.</li>
+          <li>Los platos que pasan a $22.000 (Bagel aguacate) dejan unos $5.000 menos por plato; Huevos y tostadas y el Bowl de frutas dejan más que antes aun con precio más bajo.</li>
+        </ul>
+        <p class="cr-note" data-sede="Bogotá">Precio antes = precio sin impuesto del POS en noviembre; precio ahora = POS del 11 al 13-dic.</p>
+        <ul class="cr-ul" data-sede="Getsemaní"><li>Con la carta nueva el costo de receta de estos platos no cambia; lo que cambia es el precio. Bajan Americano y Bowl de fruta (<span data-v="gap_americano|precio_ant|cop">—</span> → <span data-v="gap_americano|precio_nue|cop">—</span> sin impuesto), Pancakes (<span data-v="gap_pancakes|precio_ant|cop">—</span> → <span data-v="gap_pancakes|precio_nue|cop">—</span>) y Huevos al gusto. La Tostada de aguacate y huevo mantiene su precio.</li>
+<li>Por eso cada plato deja algo menos: los Pancakes pasan de <span data-v="gap_pancakes|util_u_ant|cop">—</span> a <span data-v="gap_pancakes|util_u_nue|cop">—</span> de utilidad por plato, la mayor caída. Los márgenes siguen por encima del 66%.</li></ul>
+        <p class="cr-note" data-sede="Getsemaní">Precio antes = precio sin impuesto más frecuente del POS en octubre; precio ahora = noviembre. Costos de la carta anterior y de la carta nueva compartidos por A&amp;B.</p>
+      </div>
+    </div>
+
+    <div class="cr-obj">
+      <h3>¿Cuántos desayunos vender para igualar el mejor mes? · diciembre</h3>
+      <p style="margin:0;line-height:1.5">El mes con mejor <span data-v="ut_obj|medida|txt">—</span> en desayunos fue <b><span data-v="ut_obj|mejor_mes|txt">—</span></b>: <b><span data-v="ut_obj|mejor_util|m">—</span></b> con <span data-v="ut_obj|mejor_uds|int">—</span> desayunos (<span data-v="ut_obj|mejor_util_u|cop">—</span> <span data-v="ut_obj|medida_u|txt">—</span> por desayuno).</p>
+      <div class="cr-obj-grid">
+        <div><div class="cr-card-l">Para igualarlo necesitas vender</div><div class="cr-obj-big"><span data-v="ut_obj|uds_necesarias|int">—</span> uds/mes</div><div class="cr-card-d">≈ <b><span data-v="ut_obj|por_dia|int">—</span></b> desayunos por día</div></div>
+        <div><div class="cr-card-l"><span data-v="ut_obj|medida_t|txt">—</span></div><div class="cr-card-v"><span data-v="ut_obj|util_u_actual|cop">—</span></div><div class="cr-card-d">vs <span data-v="ut_obj|mejor_util_u|cop">—</span> en el mejor mes</div></div>
+        <div><div class="cr-card-l">Con la meta de <span data-v="ut_obj|meta_mes|int">—</span> uds</div><div class="cr-card-v"><span data-v="ut_obj|util_meta|m">—</span></div><div class="cr-card-d"><span data-v="ut_obj|meta_vs_mejor|var">—</span> vs <span data-v="ut_obj|mejor_mes|txt">—</span> (mejor mes)</div></div>
+        <div><div class="cr-card-l">Al ritmo actual (<span data-v="ut_obj|ritmo|dec1">—</span>/día)</div><div class="cr-card-v"><span data-v="ut_obj|util_proy|m">—</span></div><div class="cr-card-d"><span data-v="ut_obj|proy_uds|int">—</span> uds al cierre · <span data-v="ut_obj|proy_vs_mejor|var">—</span> vs <span data-v="ut_obj|mejor_mes|txt">—</span> (mejor mes)</div></div>
+      </div>
+      <ul data-draw="li" data-grupo="obj_li"></ul>
+      <p class="cr-note">Mejor mes entre agosto y noviembre completos. Diciembre proyectado a 31 días con el ritmo del avance. Utilidad = precio del POS (prepagados al precio de la sede) − costo de receta; sin bebidas, incluidos y cortesías fuera.</p>
+    </div>
+
+    <details class="cr-grpA">
+      <summary class="cr-part"><span class="cr-tag">A</span><div><b>Comparativo parcial</b>Días 1 al 13 de cada mes, de agosto a diciembre.</div></summary>
+      <div class="cr-cards">
+        <div class="cr-card"><div class="cr-card-l">Desayunos vendidos</div><div class="cr-card-v"><span data-v="des_uds|nov|int">—</span></div><div class="cr-card-d">Nov: <span data-v="des_uds|oct|int">—</span> · Ago: <span data-v="des_uds|ago|int">—</span></div></div>
+        <div class="cr-card"><div class="cr-card-l">Conversión desayunos / PAX</div><div class="cr-card-v"><span data-v="des_conv|nov|pct">—</span></div><div class="cr-card-d">Nov: <span data-v="des_conv|oct|pct">—</span> · Ago: <span data-v="des_conv|ago|pct">—</span></div></div>
+        <div class="cr-card"><div class="cr-card-l">Venta neta desayunos (pesos)</div><div class="cr-card-v"><span data-v="des_venta|nov|m">—</span></div><div class="cr-card-d"><span data-v="des_venta|var_oct|var">—</span> vs nov 1–13 · <span data-v="des_venta|var_prom|var">—</span> vs prom. sep–nov</div></div>
+        <div class="cr-card"><div class="cr-card-l">Venta promedio por desayuno</div><div class="cr-card-v"><span data-v="des_ticket|nov|cop">—</span></div><div class="cr-card-d"><span data-v="des_ticket|var_oct|var">—</span> vs nov 1–13 (<span data-v="des_ticket|oct|cop">—</span>)</div></div>
+        <div class="cr-card"><div class="cr-card-l">Bebidas sin alcohol en la mañana</div><div class="cr-card-v"><span data-v="beb_man_venta|nov|m">—</span></div><div class="cr-card-d"><span data-v="beb_man_venta|var_oct|var">—</span> vs nov 1–13</div></div>
+      </div>
+      <div class="cr-box">
+        <h3>Desayunos y bebidas sin alcohol de la mañana · días 1 al 13 de cada mes: venta en pesos y unidades</h3>
+        <div class="cr-leg"><span><i data-ci="0"></i>Desayunos</span><span><i data-ci="1"></i>Bebidas sin alcohol</span></div>
+        <div class="cr-chart" data-draw="gbar" data-keys="des_venta,beb_man_venta" data-units="des_uds,beb_man_uds" data-names="Desayunos|Bebidas sin alcohol" data-fmt="m" data-h="270"></div>
+      </div>
+      <div class="cr-grid2" style="margin-top:var(--gap-lg)">
+        <div class="cr-box"><h3>Bebidas de la mañana por categoría: noviembre vs diciembre (días 1–13)</h3>
+          <div class="cr-leg"><span><i data-ci="1"></i>Nov 1–13</span><span><i data-ci="0"></i>Dic 1–13</span></div>
+          <div class="cr-chart" data-draw="hbar" data-grupo="bebidas_man" data-fmt="m"></div></div>
+        <div class="cr-box"><h3>Desayunos más vendidos (uds, días 1–13)</h3>
+          <div class="cr-tw"><table class="cr-t"><thead><tr><th>Desayuno</th><th>Ago</th><th>Sep</th><th>Oct</th><th>Nov</th><th>Dic</th><th>Dic vs Nov</th></tr></thead>
+            <tbody data-draw="tbl" data-grupo="top_des" data-fmt="int" data-cols="a_ago,a_sep,a_oct,a_nov,a_dic,a_var"></tbody></table></div>
+          <p class="cr-note" data-sede="Cali">«Pre.» = prepagado en recepción. La carta cambió: los platos marcados como nuevos reemplazan a waffles, calentados y huevos con champiñón o patacones.</p></div>
+      </div>
+      <div class="cr-box" style="margin-top:var(--gap-lg)">
+        <h3 class="cr-h-up">Meta vs venta en unidades · noviembre</h3>
+        <p class="cr-note" style="margin:0 0 var(--gap-md)">Mes: <b>Nov 2026</b> · <span data-draw="sede-nombre">—</span> · desayunos sin cortesías</p>
+        <div class="cr-cards cr-meta-cards">
+          <div class="cr-card"><div class="cr-card-l">Meta del mes</div><div class="cr-card-v"><span data-v="meta_des|meta_mes|int">—</span> uds</div><div class="cr-card-d">Meta/día: <span data-v="meta_des|meta_dia|int">—</span></div></div>
+          <div class="cr-card"><div class="cr-card-l">Acumulado al día 30</div><div class="cr-card-v"><span data-v="meta_des|acum|int">—</span> uds</div><div class="cr-card-d"><span data-v="meta_des|acum_pct|pct">—</span> de la meta del mes</div></div>
+          <div class="cr-card"><div class="cr-card-l">Ritmo real / día</div><div class="cr-card-v"><span data-v="meta_des|ritmo|dec1">—</span></div><div class="cr-card-d">vs meta <span data-v="meta_des|meta_dia|int">—</span>/día (<span data-v="meta_des|ritmo_pct|pct0">—</span>)</div></div>
+          <div class="cr-card" data-sede="Cali|Medellín|Getsemaní"><div class="cr-card-l">Capture rate</div><div class="cr-card-v"><span data-v="meta_des|capture|pct">—</span></div><div class="cr-card-d">Meta <span data-v="meta_des|capture_meta|pct">—</span> · <span data-v="meta_des|pax|int">—</span> PAX</div></div>
+        </div>
+        <p class="cr-meta-sum"><i class="sw-ok"></i>Cumplieron la meta del día: <b><span data-v="meta_des|dias_ok|int">—</span></b> &nbsp; <i class="sw-bad"></i>No cumplieron: <b><span data-v="meta_des|dias_no|int">—</span></b> de <span data-v="meta_des|dia_corte|int">—</span> días · meta diaria <span data-v="meta_des|meta_dia|int">—</span> uds</p>
+        <div class="cr-chart" data-draw="desdia"></div>
+        <div data-sede-excluir="Cali" style="margin-top:var(--gap-lg)">
+          <h3>Meta diaria vs desayunos por día, mes a mes</h3>
+          <div class="cr-tw"><table class="cr-t"><thead><tr><th>Mes</th><th>Meta diaria</th><th>Real por día</th><th>Cumplimiento</th><th>Desayunos del mes</th><th>Capture rate</th><th>Meta capture</th></tr></thead>
+            <tbody data-draw="tbl" data-grupo="meta_hist" data-cols="meta_dia,real_dia,cumpl,uds,capture,capture_meta" data-colfmt="int,dec1,pct0,int,pct,pct0"></tbody></table></div>
+          <p class="cr-note">Real por día = desayunos del mes ÷ días del mes (agosto con 30 días; diciembre hasta el 13-dic). Metas diarias por sede y mes compartidas por A&amp;B; Bogotá con meta fija de 20 desayunos por día desde diciembre.</p>
+        </div>
+      </div>
+    </details>
+
+    <div class="cr-box cr-util" data-sede="Cali" style="margin-top:var(--gap-lg)">
+      <h3 class="cr-h-up">Utilidad bruta de desayunos · noviembre (días 1–30)</h3>
+      <p class="cr-note" style="margin:0 0 var(--gap-md)">Venta neta del POS (sin impoconsumo) menos costo de receta por plato. Incluye los desayunos prepagados en recepción, que el POS registra en $0 y aquí se valoran al precio de venta normal.</p>
+      <div class="cr-cards cr-meta-cards">
+        <div class="cr-card"><div class="cr-card-l">Venta neta</div><div class="cr-card-v"><span data-v="ut_total|venta|m">—</span></div><div class="cr-card-d"><span data-v="ut_total|uds|int">—</span> desayunos · precio neto prom. <span data-v="ut_total|precio|cop">—</span></div></div>
+        <div class="cr-card"><div class="cr-card-l">Costo de receta</div><div class="cr-card-v"><span data-v="ut_total|costo|m">—</span></div><div class="cr-card-d">Food cost: <b><span data-v="ut_total|food_cost|pct">—</span></b></div></div>
+        <div class="cr-card"><div class="cr-card-l">Utilidad bruta</div><div class="cr-card-v"><span data-v="ut_total|utilidad|m">—</span></div><div class="cr-card-d">Margen: <span class="cr-pill"><span data-v="ut_total|margen|pct">—</span></span></div></div>
+        <div class="cr-card"><div class="cr-card-l">Prepagados incluidos</div><div class="cr-card-v"><span data-v="ut_total|pre_uds|int">—</span> uds</div><div class="cr-card-d">Valorados a precio de venta normal: <span data-v="ut_total|pre_valor|m">—</span></div></div>
+      </div>
+      <div class="cr-tw"><table class="cr-t"><thead><tr><th>Desayuno</th><th>Uds</th><th>Precio neto</th><th>Costo receta</th><th>Venta</th><th>Costo</th><th>Utilidad bruta</th><th>Margen</th><th>Food cost</th></tr></thead>
+        <tbody data-draw="tbl" data-grupo="util_des" data-sort="utilidad" data-cols="uds,precio,costo_u,venta,costo,utilidad,margen,food_cost" data-colfmt="int,cop,cop,cop,cop,cop,pct,pct"></tbody></table></div>
+      <p class="cr-note">Huevos al gusto: el POS no distingue la versión, se usa el promedio de las recetas de cebolla y tomate ($5.882) y jamón y queso ($7.262). No se incluyen bebidas en el costo. Tostadas a la francesa no tuvo ventas en el periodo.</p>
+      <h3 class="cr-h-up" style="margin-top:var(--gap-xl)">Comparación con los meses anteriores</h3>
+      <p class="cr-note" style="margin:0 0 var(--gap-md)">Agosto a octubre con los costos de receta de la carta anterior; noviembre con los de la carta nueva. Venta = desayunos efectivamente vendidos × precio de carta (las cortesías no suman venta; los prepagados se valoran al precio de venta normal).</p>
+      <h3>Días 1 al 30 de cada mes</h3>
+      <div class="cr-tw"><table class="cr-t"><thead><tr><th>Indicador</th><th>Ago</th><th>Sep</th><th>Oct</th><th>Nov</th><th>Nov vs Oct</th></tr></thead>
+        <tbody data-draw="tbl" data-grupo="util_tab_a" data-fmt="m" data-cols="ago,sep,oct,nov,var_oct"></tbody></table></div>
+      <h3 style="margin-top:var(--gap-lg)">Mes completo (noviembre con 30 días)</h3>
+      <div class="cr-tw"><table class="cr-t"><thead><tr><th>Indicador</th><th>Ago</th><th>Sep</th><th>Oct</th><th>Nov (30 d)</th><th>Nov vs Oct</th></tr></thead>
+        <tbody data-draw="tbl" data-grupo="util_tab_b" data-fmt="m" data-cols="ago,sep,oct,nov,var_oct"></tbody></table></div>
+      <h3 style="margin-top:var(--gap-lg)">Platos que siguen en la carta: antes vs ahora (por desayuno)</h3>
+      <div class="cr-tw"><table class="cr-t"><thead><tr><th>Desayuno</th><th>Precio antes</th><th>Costo antes</th><th>Utilidad antes</th><th>Margen antes</th><th>Precio ahora</th><th>Costo ahora</th><th>Utilidad ahora</th><th>Margen ahora</th></tr></thead>
+        <tbody data-draw="tbl" data-grupo="util_ant_ahora" data-cols="precio_ant,costo_ant,util_u_ant,margen_ant,precio_nue,costo_nue,util_u_nue,margen_nue" data-colfmt="cop,cop,cop,pct,cop,cop,cop,pct"></tbody></table></div>
+      <p class="cr-note">Supuestos: Huevos con champiñón y Huevos con patacones usan el costo de «Huevos al gusto» de la carta anterior; Avocado Toast usa el costo de Tostada con aguacate; Americano y Bowl de fruta pasan al costo nuevo desde el 24 de octubre (primer día de la carta nueva en el POS); «Fruta + Barra de Bebidas» no tiene costo y queda fuera.</p>
+    </div>
+
+    <div class="cr-grpB">
+      <div class="cr-part cr-part-b"><span class="cr-tag cr-tag-b">B</span><div><b>Mes completo</b>Agosto (30 días), septiembre y octubre completos; noviembre completo y diciembre con 13 días (hasta el 13-dic). Compara meses con el promedio diario.</div></div>
+      <div class="cr-box" style="margin-bottom:var(--gap-lg)">
+        <h3>Venta total de la mañana · mes completo: pesos y unidades</h3>
+        <div class="cr-leg"><span><i data-ci="0"></i>Desayunos</span><span><i data-ci="1"></i>Bebidas sin alcohol</span><span><i data-ci="2"></i>Total mañana (desayunos + bebidas)</span></div>
+        <div class="cr-chart" data-draw="gbar" data-keys="mes_des_venta_neta_desayunos,mes_des_venta_bebidas_sin_alcohol_manana,mes_res_man" data-units="mes_des_desayunos_vendidos_uds_sin_cortesias,mes_des_bebidas_de_la_manana_uds,u_mes_res_man" data-names="Desayunos|Bebidas sin alcohol|Total mañana" data-suffix=" · mes completo" data-fmt="m" data-h="270"></div>
+      </div>
+      <div class="cr-box">
+        <h3>Promedio diario de la mañana: venta en pesos y unidades</h3>
+        <div class="cr-leg"><span><i data-ci="0"></i>Desayunos</span><span><i data-ci="1"></i>Bebidas sin alcohol</span></div>
+        <div class="cr-chart" data-draw="gbar" data-keys="mes_des_venta_neta_desayunos,mes_des_venta_bebidas_sin_alcohol_manana" data-units="mes_des_desayunos_vendidos_uds_sin_cortesias,mes_des_bebidas_de_la_manana_uds" data-names="Desayunos|Bebidas sin alcohol" data-fields="pd_ago,pd_sep,pd_oct,pd_nov" data-fmt="m" data-h="260"></div>
+      </div>
+      <div class="cr-box" style="margin-top:var(--gap-lg)"><h3>Ticket por PAX · mañana (desayunos + bebidas) · mes completo</h3><p class="cr-note" style="margin:0 0 var(--gap-md)">Venta de la franja en el mes ÷ PAX (huéspedes) del mes. Noviembre vs octubre: <b><span data-v="tk_man|var_oct|var">—</span></b></p><div class="cr-tk-grid"><div class="cr-tk-c"><div class="cr-card-l">Agosto (30 días)</div><div class="cr-card-v"><span data-v="tk_man|ago|cop">—</span></div><div class="cr-card-d">Venta <span data-v="tk_man|v_ago|m">—</span> ÷ <span data-v="tk_man|n_ago|int">—</span> PAX</div></div><div class="cr-tk-c"><div class="cr-card-l">Septiembre (30 días)</div><div class="cr-card-v"><span data-v="tk_man|sep|cop">—</span></div><div class="cr-card-d">Venta <span data-v="tk_man|v_sep|m">—</span> ÷ <span data-v="tk_man|n_sep|int">—</span> PAX</div></div><div class="cr-tk-c"><div class="cr-card-l">Octubre (31 días)</div><div class="cr-card-v"><span data-v="tk_man|oct|cop">—</span></div><div class="cr-card-d">Venta <span data-v="tk_man|v_oct|m">—</span> ÷ <span data-v="tk_man|n_oct|int">—</span> PAX</div></div><div class="cr-tk-c"><div class="cr-card-l">Noviembre (30 días)</div><div class="cr-card-v"><span data-v="tk_man|nov|cop">—</span></div><div class="cr-card-d">Venta <span data-v="tk_man|v_nov|m">—</span> ÷ <span data-v="tk_man|n_nov|int">—</span> PAX</div></div><div class="cr-tk-c cr-tk-hoy"><div class="cr-card-l">Diciembre (13 días)</div><div class="cr-card-v"><span data-v="tk_man|dic|cop">—</span></div><div class="cr-card-d"><span data-v="tk_man|var_dic|var">—</span> vs noviembre · <span data-v="tk_man|n_dic|int">—</span> PAX</div></div></div></div>
+      <div class="cr-box" style="margin-top:var(--gap-lg)"><h3>Indicadores del mes completo</h3><div class="cr-tw"><table class="cr-t"><thead><tr><th>Indicador</th><th>Ago</th><th>Sep</th><th>Oct</th><th>Nov</th><th>Dic (13 días)</th><th>Prom/día Nov</th><th>Prom/día Dic</th><th>Var. Dic vs Nov</th></tr></thead><tbody data-draw="tbl" data-grupo="mes_des" data-fmt="m" data-cols="ago,sep,oct,nov,dic,pd_nov,pd_dic,var_pdd"></tbody></table></div><p class="cr-note">La variación compara promedios diarios; en conversión y venta promedio por desayuno compara el indicador del mes (conversión en puntos porcentuales).</p></div>
+    </div>
+    <div class="cr-concl" data-sede="Cali"><h3>Conclusiones · noviembre</h3><ul><li><b>El volumen se multiplicó.</b> Se vendieron <b><span data-v="des_uds|nov|int">—</span></b> desayunos frente a <span data-v="des_uds|oct|int">—</span> en octubre y <span data-v="des_uds|ago|int">—</span> en agosto. La conversión pasó de <span data-v="des_conv|oct|pct">—</span> a <b><span data-v="des_conv|nov|pct">—</span></b> de los PAX, aun con menos huéspedes. Es la señal más clara de que la estrategia está funcionando.</li>
+<li><b>La venta en pesos crece más que las unidades.</b> La venta neta de desayunos en pesos (<span data-v="des_venta|nov|m">—</span>) sube <span data-v="des_venta|var_oct|var">—</span> vs octubre y <span data-v="des_venta|var_prom|var">—</span> vs el promedio ago–oct, mientras que las unidades vendidas suben <span data-v="des_uds|var_oct|var">—</span> vs octubre. La venta promedio por desayuno sube a <b><span data-v="des_ticket|nov|cop">—</span></b> (octubre: <span data-v="des_ticket|oct|cop">—</span>). La venta se mide después de descuentos: de agosto a octubre muchos desayunos se registraban con descuentos altos, y en noviembre se cobran más desayunos completos, aun con el <b>ajuste de precios</b> a la baja aplicado desde la última semana de octubre. El promedio de octubre completo fue (<span data-v="mes_des_venta_promedio_por_desayuno|oct|cop">—</span>). En noviembre la venta crece por volumen y por un mejor cobro de cada desayuno.</li>
+<li><b>Las bebidas acompañan el desayuno.</b> La venta de bebidas sin alcohol en la mañana llega a <span data-v="beb_man_venta|nov|m">—</span> (<span data-v="beb_man_venta|var_oct|var">—</span> vs octubre), con <span data-v="beb_por_des|nov|dec">—</span> bebidas por desayuno. Jugos y smoothies son los que más crecen.</li>
+<li><b>La nueva carta está siendo aceptada.</b> Huevos al gusto (<span data-v="td_desayuno_huevos_al_gusto|nov|int">—</span>), Tostada de aguacate y huevo (<span data-v="td_desayuno_tostada_aguacate_y_huevo|nov|int">—</span>) y Pancakes (<span data-v="td_desayuno_pancakes|nov|int">—</span>) ya están entre los más vendidos, junto al Americano y el Bowl de fruta.</li>
+<li><b>También se vende licor en la mañana:</b> <span data-v="licor_man|nov|m">—</span> antes de la 1 pm (<span data-v="licor_man|var_oct|var">—</span> vs octubre).</li>
+<li><b>Utilidad: más volumen, menos margen.</b> En los días 1–30, la utilidad bruta de noviembre (<span data-v="utt_a_utilidad|nov|m">—</span>) es <span data-v="utt_a_utilidad|var_oct|var">—</span> frente a octubre (<span data-v="utt_a_utilidad|oct|m">—</span>), pero sigue debajo de agosto (<span data-v="utt_a_utilidad|ago|m">—</span>). El margen bruto baja de <span data-v="utt_a_margen|oct|pct">—</span> a <span data-v="utt_a_margen|nov|pct">—</span> y la utilidad por desayuno de <span data-v="utt_a_util_prom|oct|cop">—</span> a <span data-v="utt_a_util_prom|nov|cop">—</span>: el precio bajó más que el costo de receta. El caso más marcado es el Americano, que ahora cuesta más (<span data-v="uap_desayuno_americano|costo_nue|cop">—</span> vs <span data-v="uap_desayuno_americano|costo_ant|cop">—</span>) y se vende más barato.</li>
+<li><b>Mes completo (B):</b> la venta diaria de desayunos en pesos de noviembre es <span data-v="mes_des_venta_neta_desayunos|pd_nov|cop">—</span>, <span data-v="mes_des_venta_neta_desayunos|var_pd|var">—</span> frente al promedio de octubre completo (<span data-v="mes_des_venta_neta_desayunos|pd_oct|cop">—</span>) y ya por encima de agosto (<span data-v="mes_des_venta_neta_desayunos|pd_ago|cop">—</span>). En octubre completo se vendieron <span data-v="mes_des_desayunos_vendidos_uds_sin_cortesias|oct|int">—</span> desayunos, 18 de ellos el 31 de octubre: el cambio empezó a notarse a finales de octubre.</li></ul></div>
+<div class="cr-concl" data-sede="Getsemaní"><h3>Conclusiones · noviembre</h3><ul><li><b>Contexto operativo: no hay personal capacitado para el servicio de desayunos.</b> El servicio se atiende con un practicante SENA y un voluntario, por lo que la atención no es necesariamente la ideal. No hubo cambios de personal en el periodo.</li>
+<li><b>Meta de desayunos:</b> <span data-v="meta_des|acum|int">—</span> desayunos en noviembre vs una meta de <span data-v="meta_des|meta_mes|int">—</span> (<span data-v="meta_des|cumpl|pct0">—</span> de cumplimiento); <span data-v="meta_des|dias_ok|int">—</span> de 30 días alcanzaron la meta diaria de <span data-v="meta_des|meta_dia|int">—</span>. Es el mejor cumplimiento del periodo (octubre <span data-v="mh_10|cumpl|pct0">—</span>).</li>
+<li><b>Con el cambio de desayunos de principios de noviembre, las unidades suben</b> a <span data-v="des_uds|nov|int">—</span> (<span data-v="des_uds|var_oct|var">—</span> vs octubre), con una conversión de <span data-v="des_conv|nov|pct">—</span> de los PAX.</li>
+<li><b>El prepago impulsa el volumen:</b> <span data-v="des_pre|nov|int">—</span> desayunos prepagados en noviembre (octubre: <span data-v="des_pre|oct|int">—</span>).</li>
+<li><b>Venta:</b> con los prepagados valorados a $24.000, la venta de desayunos llega a <span data-v="des_venta|nov|m">—</span> (<span data-v="des_venta|var_oct|var">—</span> vs octubre); la venta por desayuno sube a <span data-v="des_ticket|nov|cop">—</span>.</li>
+<li><b>Las bebidas de la mañana se disparan:</b> <span data-v="beb_man_venta|nov|m">—</span> (<span data-v="beb_man_venta|var_oct|var">—</span> vs octubre), <span data-v="beb_por_des|nov|dec">—</span> bebidas por desayuno (octubre: <span data-v="beb_por_des|oct|dec">—</span>).</li>
+<li><b>Utilidad de desayunos:</b> <span data-v="uh_des_11|utilidad|m">—</span> en noviembre (margen <span data-v="uh_des_11|margen|pct">—</span>), por encima de octubre (<span data-v="uh_des_10|utilidad|m">—</span>) pero por debajo de septiembre (<span data-v="uh_des_9|utilidad|m">—</span>), el mejor mes. Se venden más desayunos, pero cada uno deja menos porque la mayoría son prepagados.</li>
+<li><b>Capture rate:</b> <span data-v="mh_11|capture|pct">—</span> de los PAX desayunan en noviembre, frente a una meta de <span data-v="mh_11|capture_meta|pct0">—</span>. Septiembre fue el mejor mes (<span data-v="mh_9|capture|pct">—</span>, meta <span data-v="mh_9|capture_meta|pct0">—</span>); octubre quedó en <span data-v="mh_10|capture|pct">—</span> y agosto en <span data-v="mh_8|capture|pct">—</span>. Ningún mes alcanzó la meta.</li>
+<li><b>Mes completo (B):</b> en noviembre se venden <span data-v="mes_des_desayunos_vendidos_uds_sin_cortesias|pd_nov|dec1">—</span> desayunos por día, <span data-v="mes_des_desayunos_vendidos_uds_sin_cortesias|var_pd|var">—</span> frente a octubre completo (<span data-v="mes_des_desayunos_vendidos_uds_sin_cortesias|pd_oct|dec1">—</span>) y por encima de septiembre (<span data-v="mes_des_desayunos_vendidos_uds_sin_cortesias|pd_sep|dec1">—</span>). La venta neta de desayunos por día pasa de <span data-v="mes_des_venta_neta_desayunos|pd_oct|cop">—</span> a <span data-v="mes_des_venta_neta_desayunos|pd_nov|cop">—</span> (septiembre: <span data-v="mes_des_venta_neta_desayunos|pd_sep|cop">—</span>). La venta neta de desayunos de agosto y septiembre es la que reportó A&amp;B (<span data-v="mes_des_venta_neta_desayunos|ago|m">—</span> y <span data-v="mes_des_venta_neta_desayunos|sep|m">—</span>), porque en el POS esos meses tienen ajustes negativos en bloque.</li></ul></div>
+
+    <div class="cr-concl cr-ctx" data-sede="San Andrés"><h3>Contexto de la sede</h3><ul><li><b>Contexto operativo:</b> en septiembre no hubo servicio de desayunos por el cierre del rooftop; por eso ese mes casi no tiene venta y no sirve para comparar.</li><li><b>Los desayunos son rentables por plato:</b> el costo de receta va de $2.866 a $4.212, y cada plato de carta deja más de $20.000 (margen 83–89%). En noviembre la utilidad bruta fue <span data-v="uh_des_11|utilidad|m">—</span> (margen <span data-v="uh_des_11|margen|pct">—</span>), la más alta del periodo, pero el volumen es bajo: <span data-v="uh_des_11|util_dia|cop">—</span> de utilidad por día.</li><li><b>El prepago reduce lo que deja cada desayuno:</b> <span data-v="uh_des_11|util_u|cop">—</span> por desayuno en noviembre vs <span data-v="uh_des_8|util_u|cop">—</span> en agosto, porque 152 de los 233 fueron prepagados a $20.000.</li></ul></div>
+
+    <div class="cr-concl"><h3>Conclusiones · avance de diciembre (días 1–13)</h3><ul data-draw="li" data-grupo="dcl_des"></ul></div>
+  </section>
+
+  <!-- 3 TARDE -->
+  <section class="cr-sec" id="s-tarde">
+    <div class="cr-num">Sección 3</div>
+    <h2>Platos y bebidas en la tarde: almuerzo y cena</h2>
+    <p class="cr-sub">Almuerzo desde el fin del desayuno de la sede hasta las 5:00 pm · Cena 5:00 pm al cierre. Platos sin desayunos ni menú staff. Bebidas sin alcohol (el licor está en la sección 4).</p>
+    <div class="cr-box cr-util" style="margin-top:var(--gap-lg)">
+      <h3 class="cr-h-up">Carta de la tarde: precio, costo y margen por plato</h3>
+      <div data-sede="Medellín|Bogotá">
+        <div class="cr-cards cr-meta-cards">
+          <div class="cr-card"><div class="cr-card-l">Utilidad bruta de platos de la tarde · noviembre</div><div class="cr-card-v"><span data-v="ct_util_mes|utilidad|m">—</span></div><div class="cr-card-d">Margen <span class="cr-pill"><span data-v="ct_util_mes|margen|pct">—</span></span></div></div>
+          <div class="cr-card"><div class="cr-card-l">Platos con costo</div><div class="cr-card-v"><span data-v="ct_util_mes|uds|int">—</span> uds</div><div class="cr-card-d"><span data-v="ct_util_mes|cobertura|pct0">—</span> de la venta de platos de la tarde</div></div>
+          <div class="cr-card"><div class="cr-card-l">Costo de receta</div><div class="cr-card-v"><span data-v="ct_util_mes|costo|m">—</span></div><div class="cr-card-d">Unidades vendidas × costo vigente cada día</div></div>
+        </div>
+        <ul class="cr-ul" data-draw="li" data-grupo="ct_bog"></ul>
+        <ul class="cr-ul" data-sede="Medellín">
+          <li>Desde la última semana de noviembre bajó el costo de las <b>hamburguesas</b> y de algunos platos de street food y Grab &amp; Go: por ejemplo, la Bichota pasó de <span data-v="ct_hamburguesa_bichota|costo_ant|cop">—</span> a <span data-v="ct_hamburguesa_bichota|costo|cop">—</span>. La utilidad por plato de la tabla es con el costo actual.</li>
+          <li>La <b>Bichota en promoción</b> deja <span data-v="ct_hamburguesa_bichota_promo|utilidad|cop">—</span> por plato (margen <span data-v="ct_hamburguesa_bichota_promo|margen|pct">—</span>) y se vende más que la de precio normal.</li>
+          <li>La <b>Galleta</b> tiene el margen más bajo de la carta (<span data-v="ct_galleta|margen|pct">—</span>) y es el producto más vendido de la tabla (<span data-v="ct_galleta|uds|int">—</span> uds en noviembre).</li>
+          <li>Le siguen en margen bajo <b>Papas en cacerola</b> (<span data-v="ct_papas_en_cacerola|margen|pct">—</span>), <b>Empanadas</b> (<span data-v="ct_empanada_de_carne|margen|pct">—</span>) y <b>Bandeja paisa</b> (<span data-v="ct_bandeja_paisa|margen|pct">—</span>).</li>
+        </ul>
+        <h3>Utilidad bruta de platos de la tarde por mes (mes completo)</h3>
+        <div class="cr-tw"><table class="cr-t"><thead><tr><th>Mes</th><th>Platos</th><th>Venta valorada</th><th>Costo</th><th>Utilidad bruta</th><th>Margen</th><th>Utilidad por día</th></tr></thead>
+          <tbody data-draw="tbl" data-grupo="util_hist_tarde" data-cols="uds,venta,costo,utilidad,margen,util_dia" data-colfmt="int,m,m,m,pct,cop"></tbody></table></div>
+        <p class="cr-note" data-sede="Medellín">Misma carta de agosto a noviembre, con el precio del POS de cada mes. Hamburguesas, Grab &amp; Go de jamón y queso, Perro caliente y Choripán usan su costo anterior hasta el 23 de noviembre y el costo actual desde el 24 (última semana de noviembre). Solo platos con costo; los chicharrones (BBQ) se venden desde noviembre. La Hamburguesa de Lentejas usa el costo de la Hamburguesa Veggie (es el mismo plato). Los chicharrones marcados (BBQ) son de la venta de BBQ en el rooftop y en el POS están creados como «Menú Eventos»: se suman en esta tabla, pero no en los totales de venta de la tarde.</p>
+      </div>
+      <p class="cr-note" data-sede-excluir="Medellín|Bogotá"><b>Falta el costo de receta de los platos:</b> por ahora se muestran los precios de venta sacados del POS de noviembre (precio sin impuesto más frecuente; precio de carta ≈ × 1,08), con las unidades y la venta neta del mes. Con los costos se calcula la utilidad y el margen. Sin desayunos, menú staff, porciones extras ni adiciones; tampoco snacks empacados, helados de paleta, cubito casero, arepas y perra de street food ni alimentación de tours.</p>
+      <div class="cr-tw" style="max-height:520px;overflow-y:auto"><table class="cr-t"><thead><tr><th>Plato</th><th>Precio carta</th><th>Precio sin imp.</th><th>Uds nov</th><th>Venta nov</th><th>Costo receta</th><th>Utilidad por plato</th><th>Margen</th><th>Costo hasta 23-nov</th></tr></thead>
+        <tbody data-draw="tbl" data-grupo="carta_tarde" data-sort="uds" data-cols="precio_carta,precio_neto,uds,venta,costo,utilidad,margen,costo_ant" data-colfmt="cop,cop,int,m,cop,cop,pct,cop" data-hidecol-sede="8:Medellín"></tbody></table></div>
+    </div>
+
+    <div class="cr-box cr-util" data-sede="Getsemaní" style="margin-top:var(--gap-lg)">
+      <h3 class="cr-h-up">Papas fritas y estrategia de check-in</h3>
+      <p class="cr-note" style="margin:0 0 var(--gap-md)">En el check-in se regalan papas fritas de 3:00 a 7:00 pm. En el POS, las papas regaladas no salen en $0: se registran como un ajuste negativo sin unidades bajo «Papas Fritas». Las papas cobradas son venta normal. Fuente: informe de ventas por hora del POS, todo el día, septiembre a noviembre. Papas regaladas estimadas = ajuste ÷ $9.259 (precio sin impuesto).</p>
+      <div class="cr-tw"><table class="cr-t"><thead><tr><th>Mes</th><th>Papas vendidas</th><th>Venta</th><th>Vendidas de 3 a 7 pm</th><th>Papas en $0</th><th>Ajustes</th><th>Valor ajustes</th><th>Papas regaladas (estimado)</th></tr></thead>
+        <tbody data-draw="tbl" data-grupo="papas_checkin" data-cols="vend_u,vend_v,vend_37,cero_u,aj_n,aj_v,aj_u" data-colfmt="int,m,int,int,int,m,int"></tbody></table></div>
+      <h3 style="margin-top:var(--gap-lg)">Detalle de los ajustes</h3>
+      <div class="cr-tw"><table class="cr-t"><thead><tr><th>Fecha y hora</th><th>Ajuste</th><th>Papas (estimado)</th></tr></thead>
+        <tbody data-draw="tbl" data-grupo="papas_checkin_aj" data-cols="aj_v,aj_u" data-colfmt="cop,int"></tbody></table></div>
+      <ul class="cr-ul"><li><b>La estrategia arranca a finales de octubre:</b> el 29 de octubre se registra un ajuste de −$398.148, unas 43 papas regaladas. Desde el 22 de octubre también suben las papas vendidas.</li>
+<li><b>Noviembre:</b> 6 ajustes por <span data-v="pc_11|aj_v|m">—</span>, unas <span data-v="pc_11|aj_u|int">—</span> papas regaladas. Se registran en bloque y a horas que no son las del check-in (9 am, 10 am, 12 m), así que no se puede saber qué día se entregaron.</li>
+<li><b>Estos ajustes no son venta:</b> se excluyen de todo el análisis de Getsemaní (venta de la tarde, cena y Sunset). Por eso los platos de octubre y noviembre suben frente a lo que mostraba el POS.</li>
+<li><b>Las papas vendidas también crecen:</b> <span data-v="pc_11|vend_u|int">—</span> en noviembre (octubre <span data-v="pc_10|vend_u|int">—</span>, septiembre <span data-v="pc_9|vend_u|int">—</span>), <span data-v="pc_11|vend_37|int">—</span> de ellas entre 3 y 7 pm, por <span data-v="pc_11|vend_v|m">—</span>. Puede que la degustación del check-in esté generando compras, o que parte de las papas regaladas se registre como venta y se corrija después con los ajustes.</li>
+<li><b>Recomendación de registro:</b> crear en el POS un botón de cortesía «Papas check-in» en $0, para registrar cada papa regalada el día y la hora en que se entrega. Así se puede medir su costo y si genera consumo.</li></ul>
+      <h3 class="cr-h-up" style="margin-top:var(--gap-xl)">¿Regalar papas ayudó a vender más en el restaurante?</h3>
+      <p class="cr-note" style="margin:0 0 var(--gap-md)">Antes: 1 de septiembre al 21 de octubre (51 días). Después: 22 de octubre al 30 de noviembre (40 días). Bar-restaurante, informe por hora del POS, sin los ajustes de papas regaladas. Platos sin desayunos, menú staff, porciones extras ni adiciones. Las horas sin papas de check-in sirven de comparación: si la estrategia funcionara, la franja de 3 a 7 pm debería crecer más que el resto. PAX por día: <span data-v="pci_res|pax_dia_a|dec1">—</span> antes y <span data-v="pci_res|pax_dia_d|dec1">—</span> después (<span data-v="pci_res|pax_var|var">—</span>).</p>
+      <div class="cr-tw"><table class="cr-t"><thead><tr><th>Horario</th><th>Platos por día · antes</th><th>Platos por día · después</th><th>Variación</th><th>Variación sin papas fritas</th><th>Platos sin papas por PAX · antes</th><th>Platos sin papas por PAX · después</th><th>Variación por PAX</th><th>A&amp;B por PAX: variación</th></tr></thead>
+        <tbody data-draw="tbl" data-grupo="papas_impacto" data-cols="plat_dia_a,plat_dia_d,plat_dia_var,plat_sp_dia_var,plat_sp_pax_a,plat_sp_pax_d,plat_sp_pax_var,ayb_pax_var" data-colfmt="cop,cop,var,var,cop,cop,var,var"></tbody></table></div>
+      <ul class="cr-ul"><li><b>No hay evidencia de que regalar papas haya aumentado la venta del restaurante.</b> De 3 a 7 pm los platos por día suben <span data-v="pci_v37|plat_dia_var|var">—</span>, pero sin contar las papas fritas suben solo <span data-v="pci_v37|plat_sp_dia_var|var">—</span>, menos que los huéspedes (<span data-v="pci_res|pax_var|var">—</span>).</li>
+<li><b>El aumento es de las mismas papas:</b> las papas fritas vendidas de 3 a 7 pm pasan de <span data-v="pci_v37|papas_dia_a|dec1">—</span> a <span data-v="pci_v37|papas_dia_d|dec1">—</span> por día. No arrastran otros platos.</li>
+<li><b>Por huésped, los demás platos bajan en todos los horarios:</b> de 3 a 7 pm <span data-v="pci_v37|plat_sp_pax_var|var">—</span>, al mediodía <span data-v="pci_alm|plat_sp_pax_var|var">—</span> y en la noche <span data-v="pci_noche|plat_sp_pax_var|var">—</span>. La franja de las papas no se comporta mejor que las demás.</li>
+<li><b>La venta total A&amp;B por huésped es la que menos crece de 3 a 7 pm</b> (<span data-v="pci_v37|ayb_pax_var|var">—</span>), frente a <span data-v="pci_alm|ayb_pax_var|var">—</span> al mediodía y <span data-v="pci_noche|ayb_pax_var|var">—</span> en la noche, donde pesan el licor y el Sunset.</li>
+<li><b>Costo de la estrategia:</b> unas 127 papas regaladas entre el 29 de octubre y noviembre, equivalentes a $1,18 M a precio de carta sin impuesto (el costo real depende de la receta).</li>
+<li><b>Cuidado al leerlo:</b> en el mismo periodo cambiaron otras cosas (estrategia de 3 a 6 pm desde el 20 de octubre, precios nuevos, promos del Sunset), y las papas regaladas se registran en bloque, sin día exacto. Con un botón de cortesía en el POS se podría medir el efecto por día.</li></ul>
+    </div>
+
+    <details class="cr-grpA">
+      <summary class="cr-part"><span class="cr-tag">A</span><div><b>Comparativo parcial</b>Días 1 al 13 de cada mes, de agosto a diciembre.</div></summary>
+      <div class="cr-cards">
+        <div class="cr-card"><div class="cr-card-l">Total tarde (platos + bebidas)</div><div class="cr-card-v"><span data-v="tarde_total|nov|m">—</span></div><div class="cr-card-d"><span data-v="tarde_total|var_oct|var">—</span> vs nov 1–13 · <span data-v="tarde_total|var_prom|var">—</span> vs prom. sep–nov</div></div>
+        <div class="cr-card"><div class="cr-card-l">Almuerzo (platos + bebidas)</div><div class="cr-card-v"><span data-v="alm_total|nov|m">—</span></div><div class="cr-card-d"><span data-v="alm_total|var_oct|var">—</span> vs nov 1–13 · <span data-v="alm_platos_uds|nov|int">—</span> platos</div></div>
+        <div class="cr-card"><div class="cr-card-l">Platos de cena</div><div class="cr-card-v"><span data-v="cena_platos_venta|nov|m">—</span></div><div class="cr-card-d"><span data-v="cena_platos_venta|var_oct|var">—</span> vs nov 1–13 · <span data-v="cena_platos_uds|nov|int">—</span> platos</div></div>
+        <div class="cr-card"><div class="cr-card-l">Precio promedio por plato</div><div class="cr-card-v"><span data-v="tarde_precio|nov|cop">—</span></div><div class="cr-card-d"><span data-v="tarde_precio|var_oct|var">—</span> vs nov 1–13 (<span data-v="tarde_precio|oct|cop">—</span>)</div></div>
+        <div class="cr-card"><div class="cr-card-l">Venta de la tarde por PAX</div><div class="cr-card-v"><span data-v="tarde_noche|nov|cop">—</span></div><div class="cr-card-d"><span data-v="tarde_noche|var_oct|var">—</span> vs nov 1–13 · Ago: <span data-v="tarde_noche|ago|cop">—</span></div></div>
+      </div>
+      <div class="cr-grid2">
+        <div class="cr-box"><h3>Venta de la tarde por mes (días 1–13)</h3>
+          <div class="cr-leg"><span><i data-ci="0"></i>Platos almuerzo</span><span><i data-ci="1"></i>Platos cena</span><span><i data-ci="2"></i>Bebidas sin alcohol</span></div>
+          <div class="cr-chart" data-draw="gbar" data-keys="alm_platos_venta,cena_platos_venta,tarde_beb" data-units="alm_platos_uds,cena_platos_uds,u_tarde_beb" data-names="Platos almuerzo|Platos cena|Bebidas sin alcohol" data-fmt="m" data-h="240"></div></div>
+        <div class="cr-box"><h3>Platos por familia: noviembre vs diciembre (días 1–13)</h3>
+          <div class="cr-leg"><span><i data-ci="1"></i>Nov 1–13</span><span><i data-ci="0"></i>Dic 1–13</span></div>
+          <div class="cr-chart" data-draw="hbar" data-grupo="familias" data-fmt="m"></div>
+          <p class="cr-note" data-sede="Cali">Pasta y Postres son familias nuevas en la carta de noviembre.</p></div>
+      </div>
+      <div class="cr-box" style="margin-top:var(--gap-lg)"><h3>Platos principales de la tarde (venta)</h3>
+        <div class="cr-tw"><table class="cr-t"><thead><tr><th>Plato</th><th>Ago</th><th>Sep</th><th>Oct</th><th>Nov</th><th>Dic</th><th>Dic vs Nov</th></tr></thead>
+          <tbody data-draw="tbl" data-grupo="top_platos" data-fmt="m" data-cols="a_ago,a_sep,a_oct,a_nov,a_dic,a_var" data-out="tp_hamburguesa_gaucha,tp_chuleta_valluna,tp_arroz_atollado,tp_empanada_de_carne"></tbody></table></div>
+        <p class="cr-note" data-sede="Cali">Desde noviembre la carta de la tarde cambió: salen Hamburguesa Gaucha, Chuleta Valluna, Arroz Atollado y Empanada de Carne. Su venta de noviembre corresponde a los días en que todavía se ofrecían.</p></div>
+    </details>
+    <div class="cr-grpB">
+      <div class="cr-part cr-part-b"><span class="cr-tag cr-tag-b">B</span><div><b>Mes completo</b>Agosto (30 días), septiembre y octubre completos; noviembre completo y diciembre con 13 días (hasta el 13-dic). Compara meses con el promedio diario.</div></div>
+      <div class="cr-box"><h3>Promedio diario de venta de la tarde</h3>
+        <div class="cr-leg"><span><i data-ci="0"></i>Total almuerzo</span><span><i data-ci="1"></i>Platos cena</span><span><i data-ci="2"></i>Bebidas sin alcohol cena</span></div>
+        <div class="cr-chart" data-draw="gbar" data-keys="mes_tarde_total_almuerzo,mes_tarde_venta_platos_cena,mes_tarde_venta_bebidas_sin_alcohol_cena" data-units="u_mes_tarde_total_almuerzo,u_mes_tarde_venta_platos_cena,u_mes_tarde_venta_bebidas_sin_alcohol_cena" data-names="Total almuerzo|Platos cena|Bebidas sin alcohol cena" data-fields="pd_ago,pd_sep,pd_oct,pd_nov" data-fmt="m" data-h="240"></div></div>
+      <div class="cr-box" style="margin-top:var(--gap-lg)"><h3>Ticket por PAX · tarde (platos + bebidas sin alcohol) · mes completo</h3><p class="cr-note" style="margin:0 0 var(--gap-md)">Venta de la franja en el mes ÷ PAX (huéspedes) del mes. Noviembre vs octubre: <b><span data-v="tk_tarde|var_oct|var">—</span></b></p><div class="cr-tk-grid"><div class="cr-tk-c"><div class="cr-card-l">Agosto (30 días)</div><div class="cr-card-v"><span data-v="tk_tarde|ago|cop">—</span></div><div class="cr-card-d">Venta <span data-v="tk_tarde|v_ago|m">—</span> ÷ <span data-v="tk_tarde|n_ago|int">—</span> PAX</div></div><div class="cr-tk-c"><div class="cr-card-l">Septiembre (30 días)</div><div class="cr-card-v"><span data-v="tk_tarde|sep|cop">—</span></div><div class="cr-card-d">Venta <span data-v="tk_tarde|v_sep|m">—</span> ÷ <span data-v="tk_tarde|n_sep|int">—</span> PAX</div></div><div class="cr-tk-c"><div class="cr-card-l">Octubre (31 días)</div><div class="cr-card-v"><span data-v="tk_tarde|oct|cop">—</span></div><div class="cr-card-d">Venta <span data-v="tk_tarde|v_oct|m">—</span> ÷ <span data-v="tk_tarde|n_oct|int">—</span> PAX</div></div><div class="cr-tk-c"><div class="cr-card-l">Noviembre (30 días)</div><div class="cr-card-v"><span data-v="tk_tarde|nov|cop">—</span></div><div class="cr-card-d">Venta <span data-v="tk_tarde|v_nov|m">—</span> ÷ <span data-v="tk_tarde|n_nov|int">—</span> PAX</div></div><div class="cr-tk-c cr-tk-hoy"><div class="cr-card-l">Diciembre (13 días)</div><div class="cr-card-v"><span data-v="tk_tarde|dic|cop">—</span></div><div class="cr-card-d"><span data-v="tk_tarde|var_dic|var">—</span> vs noviembre · <span data-v="tk_tarde|n_dic|int">—</span> PAX</div></div></div></div>
+      <div class="cr-box" style="margin-top:var(--gap-lg)"><h3>Indicadores del mes completo</h3><div class="cr-tw"><table class="cr-t"><thead><tr><th>Indicador</th><th>Ago</th><th>Sep</th><th>Oct</th><th>Nov</th><th>Dic (13 días)</th><th>Prom/día Nov</th><th>Prom/día Dic</th><th>Var. Dic vs Nov</th></tr></thead><tbody data-draw="tbl" data-grupo="mes_tarde" data-fmt="m" data-cols="ago,sep,oct,nov,dic,pd_nov,pd_dic,var_pdd"></tbody></table></div><p class="cr-note">La variación compara promedios diarios; en precio por plato y venta por PAX compara el indicador del mes.</p></div>
+    </div>
+    <div class="cr-concl" data-sede="Cali"><h3>Conclusiones · noviembre</h3><ul><li><b>Contexto operativo: la cocina está sin personal propio.</b> Desde la última semana de octubre no contamos con personal de cocina, y los desayunos se siguen atendiendo con el apoyo de Nancy (HK). Inicialmente se había aprobado una sola contratación para la cocina; ya fueron aprobadas dos personas. Esta situación puede estar limitando la operación de la tarde y conviene tenerla en cuenta al leer sus cifras.</li>
+<li><b>La tarde no muestra todavía efecto de la estrategia.</b> La venta total queda en <b><span data-v="tarde_total|nov|m">—</span></b>, un poco por encima de octubre (<span data-v="tarde_total|var_oct|var">—</span>) y <span data-v="tarde_total|var_prom|var">—</span> frente al promedio ago–oct.</li>
+<li><b>Por huésped mejora un poco.</b> Como hubo menos PAX, la venta por PAX sube a <span data-v="tarde_noche|nov|cop">—</span> (<span data-v="tarde_noche|var_oct|var">—</span> vs octubre), aunque sigue lejos de agosto (<span data-v="tarde_noche|ago|cop">—</span>).</li>
+<li><b>Se venden platos más baratos.</b> Las unidades se mantienen (<span data-v="tarde_uds|nov|int">—</span> vs <span data-v="tarde_uds|oct|int">—</span>), pero el precio promedio por plato baja <span data-v="tarde_precio|var_oct|varabs">—</span> frente a octubre, a <span data-v="tarde_precio|nov|cop">—</span>.</li>
+<li><b>Proteínas es la familia que más cae</b> (<span data-v="fam_proteinas|var_oct|var">—</span> vs octubre), sobre todo la Pechuga a la plancha, que pasa de <span data-v="tp_pechuga_a_la_plancha|oct|m">—</span> a <span data-v="tp_pechuga_a_la_plancha|nov|m">—</span>. Los Bowls repuntan frente a octubre, pero siguen lejos de agosto y septiembre.</li>
+<li><b>La carta de la tarde cambió en noviembre.</b> Salen Hamburguesa Gaucha, Chuleta Valluna, Arroz Atollado y Empanada de Carne, lo que explica parte de su caída frente a octubre.</li>
+<li><b>Lo nuevo suma:</b> las familias nuevas Pasta (<span data-v="fam_pastas|nov|m">—</span>) y Postres (<span data-v="fam_postres|nov|m">—</span>) ya aportan venta en su primer mes, y Para compartir crece <span data-v="fam_para_compartir|var_oct|var">—</span> vs octubre. Las bebidas sin alcohol de la cena suben <span data-v="cena_beb|var_oct|var">—</span> vs octubre, de la mano del bar.</li>
+<li><b>Mes completo (B):</b> la tarde vende <span data-v="mes_tarde_total_tarde|pd_nov|cop">—</span> por día en noviembre, <span data-v="mes_tarde_total_tarde|var_pd|var">—</span> frente a octubre completo (<span data-v="mes_tarde_total_tarde|pd_oct|cop">—</span>) y lejos de septiembre (<span data-v="mes_tarde_total_tarde|pd_sep|cop">—</span>). Con el mes completo la mejora frente a octubre es algo menor que en el corte parcial, porque los últimos días de octubre fueron mejores que el resto del mes.</li></ul></div>
+<div class="cr-concl" data-sede="Getsemaní"><h3>Conclusiones · noviembre</h3><ul><li><b>La tarde crece con fuerza:</b> <span data-v="tarde_total|nov|m">—</span>, <span data-v="tarde_total|var_oct|var">—</span> vs octubre y <span data-v="tarde_total|var_prom|var">—</span> vs el promedio de agosto a octubre.</li>
+<li><b>Crecen almuerzo y cena:</b> almuerzo <span data-v="alm_total|var_oct|var">—</span> y platos de cena <span data-v="cena_platos_venta|var_oct|var">—</span> vs octubre. Hamburguesas casi se duplican (<span data-v="fam_hamburguesas|var_oct|var">—</span>).</li>
+<li><b>El crecimiento es de volumen:</b> los platos suben <span data-v="tarde_uds|var_oct|var">—</span> vs octubre y el precio por plato baja a <span data-v="tarde_precio|nov|cop">—</span> (<span data-v="tarde_precio|var_oct|var">—</span>).</li>
+<li><b>Por PAX la tarde no crece:</b> <span data-v="tk_tarde|nov|cop">—</span> por PAX en noviembre (<span data-v="tk_tarde|var_oct|var">—</span> vs octubre): el aumento viene de tener más huéspedes.</li>
+<li><b>Mes completo (B):</b> la tarde vende <span data-v="mes_tarde_total_tarde|pd_nov|cop">—</span> por día en noviembre, <span data-v="mes_tarde_total_tarde|var_pd|var">—</span> frente a octubre completo (<span data-v="mes_tarde_total_tarde|pd_oct|cop">—</span>) y por encima de septiembre (<span data-v="mes_tarde_total_tarde|pd_sep|cop">—</span>), el mejor mes anterior.</li>
+<li><b>Nota:</b> los ajustes de papas regaladas de la estrategia de check-in no son venta y se excluyen (ver el bloque de papas fritas).</li></ul></div>
+
+    <div class="cr-concl cr-ctx" data-sede="Medellín"><h3>Contexto de la sede</h3><ul><li><b>Contexto operativo: la cocina trabaja con equipo incompleto.</b> En septiembre el equipo de cocina pasó de 3 a 2 personas y no se ha conseguido reemplazo. En noviembre se trabajó con un solo cocinero y apoyos de turnantes. Esta situación puede estar limitando la operación de la tarde y conviene tenerla en cuenta al leer sus cifras.</li><li><b>Domingos sin venta en la tarde:</b> desde noviembre, los domingos solo se venden desayunos y no hay venta el resto del día.</li><li><b>Nota:</b> el costo de las hamburguesas cambia a partir de la última semana de noviembre por un ajuste en la carne de hamburguesa.</li></ul></div>
+<div class="cr-concl cr-ctx" data-sede="Bogotá"><h3>Contexto de la sede</h3><ul><li><b>Contexto:</b> desde diciembre no hay oferta de almuerzo del día por las vacaciones de los profesores universitarios. Se espera retomarla a mediados de enero con la nueva estrategia de fidelización, comunicación y volanteo. <b>Meta desde enero: 15 almuerzos del día por día.</b></li></ul></div>
+
+    <div class="cr-concl"><h3>Conclusiones · avance de diciembre (días 1–13)</h3><ul data-draw="li" data-grupo="dcl_tar"></ul></div>
+  </section>
+
+  <!-- 4 LICOR -->
+  <section class="cr-sec" id="s-licor">
+    <div class="cr-num">Sección 4</div>
+    <h2>Venta de licor (bar)</h2>
+    <p class="cr-sub">Grupo Bebidas Alcohólicas a cualquier hora: Restaurante-Bar por franja y recepción (tienda) aparte.</p>
+    <div class="cr-box cr-util" data-sede="Getsemaní" style="margin-top:var(--gap-lg)">
+      <h3 class="cr-h-up">Actividad SUNSET (todos los días, 5:00 – 7:00 pm)</h3>
+      <p class="cr-note" style="margin:0 0 var(--gap-md)">Promociones 2x1: Corona en todo el periodo; desde noviembre también Mojito (hasta el 24-nov) y Aperol Spritz. Fuente: informe de ventas por hora del POS (septiembre a noviembre), <b>solo de 5:00 a 6:59 pm</b> en el bar. Mes completo. Cada 2x1 = 2 bebidas. Se excluyen los ajustes registrados como Papas Fritas del 29 de octubre (−$398.148) y del 27 de noviembre a las 6 pm (−$148.148): son papas regaladas de la estrategia de check-in, no venta; las demás papas fritas sí son venta normal. Las variaciones se comparan con el promedio de septiembre y octubre.</p>
+      <div class="cr-cards cr-meta-cards"><div class="cr-card"><div class="cr-card-l">Promos 2x1 vendidas · noviembre</div><div class="cr-card-v"><span data-v="sun_11|promo_u|int">—</span></div><div class="cr-card-d"><span data-v="sun_11|promo_dia|dec1">—</span> por día (octubre: <span data-v="sun_10|promo_dia|dec1">—</span>)</div></div>
+<div class="cr-card"><div class="cr-card-l">Venta de promos 2x1</div><div class="cr-card-v"><span data-v="sun_11|promo_v|m">—</span></div><div class="cr-card-d"><span data-v="sun_res|promo_v_var|var">—</span> vs promedio sep–oct · <span data-v="sun_11|promo_pct|pct">—</span> del licor de 5–7 pm</div></div>
+<div class="cr-card"><div class="cr-card-l">Licor 5–7 pm por día</div><div class="cr-card-v"><span data-v="sun_11|licor_dia|cop">—</span></div><div class="cr-card-d"><span data-v="sun_res|licor_dia_var|var">—</span> vs promedio sep–oct</div></div>
+<div class="cr-card"><div class="cr-card-l">Licor 5–7 pm por PAX</div><div class="cr-card-v"><span data-v="sun_11|licor_pax|cop">—</span></div><div class="cr-card-d"><span data-v="sun_res|licor_pax_var|var">—</span> vs promedio sep–oct</div></div>
+<div class="cr-card"><div class="cr-card-l">Platos 5–7 pm por día</div><div class="cr-card-v"><span data-v="sun_11|platos_dia|cop">—</span></div><div class="cr-card-d"><span data-v="sun_res|platos_dia_var|var">—</span> vs promedio sep–oct</div></div></div>
+      <div class="cr-tw"><table class="cr-t"><thead><tr><th>Mes</th><th>2x1 Corona</th><th>2x1 Mojito</th><th>2x1 Aperol</th><th>Venta promos</th><th>Licor 5–7 pm</th><th>% promos</th><th>Licor por día</th><th>Licor por PAX</th><th>Platos por día</th><th>A&amp;B 5–7 pm por día</th><th>PAX</th></tr></thead>
+        <tbody data-draw="tbl" data-grupo="sunset" data-cols="corona_u,mojito_u,aperol_u,promo_v,licor,promo_pct,licor_dia,licor_pax,platos_dia,total_dia,pax" data-colfmt="int,int,int,m,m,pct,cop,cop,cop,cop,int"></tbody></table></div>
+      <ul class="cr-ul"><li><b>El Sunset vive de las promociones:</b> las promos 2x1 son el <span data-v="sun_11|promo_pct|pct">—</span> del licor vendido entre 5 y 7 pm en noviembre (septiembre <span data-v="sun_9|promo_pct|pct">—</span>, octubre <span data-v="sun_10|promo_pct|pct">—</span>).</li>
+<li><b>Más promociones vendidas:</b> <span data-v="sun_11|promo_u|int">—</span> promos 2x1 en noviembre (<span data-v="sun_11|promo_dia|dec1">—</span> por día), <span data-v="sun_res|promo_u_var|var">—</span> en unidades vs promedio sep–oct. Su venta sube menos (<span data-v="sun_res|promo_v_var|var">—</span>) porque en noviembre bajó el precio de la cerveza y de los cocteles (Corona de unos $17.000 a $12.000 en carta; cocteles de $33.000–$39.000 a unos $28.000).</li>
+<li><b>El 2x1 Corona se acelera después de la primera semana:</b> <span data-v="sun_res|corona_dia_s1|dec1">—</span> por día del 1 al 7 de noviembre y <span data-v="sun_res|corona_dia_s2|dec1">—</span> por día del 8 al 30. El 2x1 Mojito suma <span data-v="sun_11|mojito_u|int">—</span> y el 2x1 Aperol <span data-v="sun_11|aperol_u|int">—</span> (sobre todo desde el 17 de noviembre). El 2x1 Mojito se elimina desde el 24 de noviembre por cambio de estrategia: buscaba dar más rotación al ron por el acuerdo comercial con DISTANCO, que termina en noviembre.</li>
+<li><b>El licor de 5 a 7 pm crece más que los huéspedes:</b> <span data-v="sun_11|licor_dia|cop">—</span> por día, <span data-v="sun_res|licor_dia_var|var">—</span> vs promedio sep–oct. Por PAX sube a <span data-v="sun_11|licor_pax|cop">—</span> (<span data-v="sun_res|licor_pax_var|var">—</span> vs sep–oct): en esta franja sí hay más gasto por huésped. El licor sin promociones también crece (<span data-v="sun_res|sinpromo_dia_var|var">—</span> por día vs sep–oct): las promos atraen y se vende más carta.</li>
+<li><b>La comida crece, sobre todo por las papas fritas:</b> la venta de platos entre 5 y 7 pm sube <span data-v="sun_res|platos_dia_var|var">—</span> por día vs sep–oct. Las papas fritas son 68 de los 193 platos de noviembre (35%; octubre 26 y septiembre 3). Por cada 100 PAX se venden 7,6 platos (octubre 7,1, septiembre 5,2): frente a octubre, la mayor parte del aumento viene de más huéspedes. En noviembre, los días con más promos 2x1 son también los de más platos. En total, la venta A&amp;B de 5 a 7 pm llega a <span data-v="sun_11|total_dia|cop">—</span> por día (<span data-v="sun_res|total_dia_var|var">—</span> vs sep–oct).</li>
+<li><b>Contexto: volanteo.</b> El volanteo del Sunset se hace desde finales de agosto y se suspende temporalmente desde el 12 de noviembre por las fiestas de la ciudad y por falta de material actualizado para volantear. Del 1 al 11 de noviembre, con volanteo, se vendieron <span data-v="sun_res|vol_con_promo|dec1">—</span> promos por día y <span data-v="sun_res|vol_con_total|cop">—</span> de A&amp;B por día; del 12 al 30, sin volanteo, <span data-v="sun_res|vol_sin_promo|dec1">—</span> promos (<span data-v="sun_res|vol_promo_var|var">—</span>) y <span data-v="sun_res|vol_sin_total|cop">—</span> por día (<span data-v="sun_res|vol_total_var|var">—</span>). El crecimiento se dio sin volanteo, así que no se puede atribuir a él; coincide con los precios nuevos, el 2x1 Aperol y más huéspedes. El 28 de noviembre fue el mejor día (75 promos y $2,43 M de 5 a 7 pm).</li></ul>
+      <h3 style="margin-top:var(--gap-xl)">Traslado de huéspedes desde Cartagena Centro al Sunset</h3>
+      <p class="cr-note" style="margin:0 0 var(--gap-md)">Salida a las 4:00 pm. Se compara la venta A&amp;B del bar de Getsemaní de 5:00 a 6:59 pm del día del traslado con el promedio de los mismos días de la semana del resto de noviembre.</p>
+      <div class="cr-tw"><table class="cr-t"><thead><tr><th>Día del traslado</th><th>Huéspedes CTG</th><th>Venta 5–7 pm</th><th>Mismo día, promedio nov</th><th>Diferencia</th><th>Promos 2x1</th><th>Promos, promedio nov</th><th>Platos</th><th>Platos, promedio nov</th></tr></thead>
+        <tbody data-draw="tbl" data-grupo="sunset_tras" data-cols="huespedes,noche,noche_comp,noche_var,promo_u,promo_comp,platos,platos_comp" data-colfmt="int,m,m,var,int,dec1,m,m"></tbody></table></div>
+      <ul class="cr-ul"><li><b>El traslado no tuvo impacto positivo en las ventas.</b> El sábado 7 (85 huéspedes de Cartagena) la venta de 5 a 7 pm fue <span data-v="tras_7|noche|m">—</span>, <span data-v="tras_7|noche_var|var">—</span> frente al promedio de los otros sábados de noviembre. El lunes 9 (77 huéspedes) fue <span data-v="tras_9|noche|m">—</span>, <span data-v="tras_9|noche_var|var">—</span> frente a los otros lunes.</li>
+<li><b>Los visitantes casi no consumieron las promociones:</b> <span data-v="tras_7|promo_u|int">—</span> promos 2x1 el sábado (otros sábados: <span data-v="tras_7|promo_comp|dec1">—</span>) y <span data-v="tras_9|promo_u|int">—</span> el lunes (otros lunes: <span data-v="tras_9|promo_comp|dec1">—</span>), muy lejos de los 162 huéspedes trasladados.</li>
+<li><b>El consumo tampoco quedó en otra hora o punto de venta:</b> en el informe por hora no hay picos antes de las 5 pm ni después de las 7 pm esos días, y la recepción vendió lo normal. Esos días el volanteo seguía activo y el 2x1 Corona apenas arrancaba.</li></ul>
+    </div>
+    <details class="cr-grpA">
+      <summary class="cr-part"><span class="cr-tag">A</span><div><b>Comparativo parcial</b>Días 1 al 13 de cada mes, de agosto a diciembre.</div></summary>
+      <div class="cr-cards">
+        <div class="cr-card"><div class="cr-card-l">Venta total licor</div><div class="cr-card-v"><span data-v="lic_total|nov|m">—</span></div><div class="cr-card-d"><span data-v="lic_total|var_oct|var">—</span> vs nov 1–13 · <span data-v="lic_total|var_prom|var">—</span> vs prom. sep–nov</div></div>
+        <div class="cr-card"><div class="cr-card-l">Venta de licor por PAX</div><div class="cr-card-v"><span data-v="lic_noche|nov|cop">—</span></div><div class="cr-card-d"><span data-v="lic_noche|var_oct|var">—</span> vs nov 1–13 · Ago: <span data-v="lic_noche|ago|cop">—</span></div></div>
+        <div class="cr-card"><div class="cr-card-l">Unidades de licor</div><div class="cr-card-v"><span data-v="lic_uds|nov|int">—</span></div><div class="cr-card-d"><span data-v="lic_uds|var_oct|var">—</span> vs nov 1–13</div></div>
+        <div class="cr-card"><div class="cr-card-l">Precio promedio por unidad</div><div class="cr-card-v"><span data-v="lic_precio|nov|cop">—</span></div><div class="cr-card-d"><span data-v="lic_precio|var_oct|var">—</span> vs nov 1–13</div></div>
+      </div>
+      <div class="cr-grid2">
+        <div class="cr-box"><h3>Venta de licor por mes (días 1–13)</h3>
+          <div class="cr-chart" data-draw="gbar" data-keys="lic_total" data-units="lic_uds" data-names="Licor" data-fmt="m" data-h="250"></div></div>
+        <div class="cr-box"><h3>Licor por categoría: noviembre vs diciembre (días 1–13)</h3>
+          <div class="cr-leg"><span><i data-ci="1"></i>Nov 1–13</span><span><i data-ci="0"></i>Dic 1–13</span></div>
+          <div class="cr-chart" data-draw="hbar" data-grupo="lic_cat" data-fmt="m"></div></div>
+      </div>
+      <div class="cr-grid2" style="margin-top:var(--gap-lg)">
+        <div class="cr-box"><h3>Licor por franja y punto de venta</h3>
+          <div class="cr-tw"><table class="cr-t"><thead><tr><th>Franja</th><th>Ago</th><th>Sep</th><th>Oct</th><th>Nov</th><th>Dic</th><th>Dic vs Nov</th></tr></thead>
+            <tbody data-draw="tbl" data-grupo="lic_franja" data-fmt="m" data-cols="a_ago,a_sep,a_oct,a_nov,a_dic,a_var"></tbody></table></div></div>
+        <div class="cr-box"><h3>Productos de licor más vendidos</h3>
+          <div class="cr-tw"><table class="cr-t"><thead><tr><th>Producto</th><th>Nov 1–13</th><th>Dic 1–13</th><th>Dic vs Nov</th></tr></thead>
+            <tbody data-draw="tbl" data-grupo="top_lic" data-fmt="m" data-cols="a_nov,a_dic,a_var" data-sort="a_dic"></tbody></table></div></div>
+      </div>
+    </details>
+    <div class="cr-grpB">
+      <div class="cr-part cr-part-b"><span class="cr-tag cr-tag-b">B</span><div><b>Mes completo</b>Agosto (30 días), septiembre y octubre completos; noviembre completo y diciembre con 13 días (hasta el 13-dic). Compara meses con el promedio diario.</div></div>
+      <div class="cr-box"><h3>Promedio diario de venta de licor</h3>
+        <div class="cr-leg"><span><i data-ci="0"></i>Cervezas</span><span><i data-ci="1"></i>Cocteles</span><span><i data-ci="2"></i>Botellas</span><span><i data-ci="3"></i>Shots</span></div>
+        <div class="cr-chart" data-draw="gbar" data-keys="mes_lic_cervezas,mes_lic_cocteles,mes_lic_botellas,mes_lic_shots" data-units="u_mes_lic_cervezas,u_mes_lic_cocteles,u_mes_lic_botellas,u_mes_lic_shots" data-names="Cervezas|Cocteles|Botellas|Shots" data-fields="pd_ago,pd_sep,pd_oct,pd_nov" data-fmt="m" data-h="240"></div></div>
+      <div class="cr-box" style="margin-top:var(--gap-lg)"><h3>Ticket por PAX · licor (bar + tienda) · mes completo</h3><p class="cr-note" style="margin:0 0 var(--gap-md)">Venta de licor en el mes ÷ PAX (huéspedes) del mes. Noviembre vs octubre: <b><span data-v="tk_lic|var_oct|var">—</span></b></p><div class="cr-tk-grid"><div class="cr-tk-c"><div class="cr-card-l">Agosto (30 días)</div><div class="cr-card-v"><span data-v="tk_lic|ago|cop">—</span></div><div class="cr-card-d">Venta <span data-v="tk_lic|v_ago|m">—</span> ÷ <span data-v="tk_lic|n_ago|int">—</span> PAX</div></div><div class="cr-tk-c"><div class="cr-card-l">Septiembre (30 días)</div><div class="cr-card-v"><span data-v="tk_lic|sep|cop">—</span></div><div class="cr-card-d">Venta <span data-v="tk_lic|v_sep|m">—</span> ÷ <span data-v="tk_lic|n_sep|int">—</span> PAX</div></div><div class="cr-tk-c"><div class="cr-card-l">Octubre (31 días)</div><div class="cr-card-v"><span data-v="tk_lic|oct|cop">—</span></div><div class="cr-card-d">Venta <span data-v="tk_lic|v_oct|m">—</span> ÷ <span data-v="tk_lic|n_oct|int">—</span> PAX</div></div><div class="cr-tk-c"><div class="cr-card-l">Noviembre (30 días)</div><div class="cr-card-v"><span data-v="tk_lic|nov|cop">—</span></div><div class="cr-card-d">Venta <span data-v="tk_lic|v_nov|m">—</span> ÷ <span data-v="tk_lic|n_nov|int">—</span> PAX</div></div><div class="cr-tk-c cr-tk-hoy"><div class="cr-card-l">Diciembre (13 días)</div><div class="cr-card-v"><span data-v="tk_lic|dic|cop">—</span></div><div class="cr-card-d"><span data-v="tk_lic|var_dic|var">—</span> vs noviembre · <span data-v="tk_lic|n_dic|int">—</span> PAX</div></div></div></div>
+      <div class="cr-box" style="margin-top:var(--gap-lg)"><h3>Indicadores del mes completo</h3><div class="cr-tw"><table class="cr-t"><thead><tr><th>Indicador</th><th>Ago</th><th>Sep</th><th>Oct</th><th>Nov</th><th>Dic (13 días)</th><th>Prom/día Nov</th><th>Prom/día Dic</th><th>Var. Dic vs Nov</th></tr></thead><tbody data-draw="tbl" data-grupo="mes_lic" data-fmt="m" data-cols="ago,sep,oct,nov,dic,pd_nov,pd_dic,var_pdd"></tbody></table></div><p class="cr-note">La variación compara promedios diarios; en venta por PAX y precio por unidad compara el indicador del mes.</p></div>
+    </div>
+    <div class="cr-concl" data-sede="Cali"><h3>Conclusiones · noviembre</h3><ul><li><b>Contexto operativo del bar.</b> En la última semana de octubre renunció un bartender y la vacante sigue abierta. Aun con el equipo reducido, se destaca la mejora en el desempeño de Camila.</li>
+<li><b>El bar crece con fuerza.</b> La venta de licor llega a <b><span data-v="lic_total|nov|m">—</span></b>, <span data-v="lic_total|var_oct|var">—</span> vs octubre, y ya supera el mismo corte de agosto (<span data-v="lic_total|ago|m">—</span>). Por PAX pasa de <span data-v="lic_noche|oct|cop">—</span> a <span data-v="lic_noche|nov|cop">—</span>.</li>
+<li><b>El crecimiento viene de cocteles, botellas y shots.</b> Cocteles <span data-v="lc_cocteles|var_oct|var">—</span>, shots <span data-v="lc_shots|var_oct|var">—</span> y cervezas <span data-v="lc_cervezas|var_oct|var">—</span>, todos frente a octubre. Las botellas suman <span data-v="lc_botellas|nov|m">—</span>, en buena parte por José Cuervo 750 ml: son pocas ventas grandes y pueden no repetirse.</li>
+<li><b>La noche concentra la venta</b> (<span data-v="lf_bar_cena_noche_5_pm_cierre|nov|m">—</span>, <span data-v="lf_bar_cena_noche_5_pm_cierre|var_oct|var">—</span> vs octubre), pero el almuerzo también se activa (<span data-v="lf_bar_almuerzo_15_pm|var_oct|var">—</span> vs octubre).</li>
+<li><b>La tienda de recepción cae</b> (<span data-v="lf_recepcion_tienda|var_oct|var">—</span> vs octubre). Cambia venta de desayunos prepagados.</li>
+<li><b>El precio por unidad baja:</b> el precio promedio por unidad pasa a <span data-v="lic_precio|nov|cop">—</span> (<span data-v="lic_precio|var_oct|var">—</span> vs octubre), y queda por debajo de agosto; el bar crece por volumen, no por precio.</li>
+<li><b>Mes completo (B):</b> noviembre vende <span data-v="mes_lic_venta_total_licor|pd_nov|cop">—</span> de licor por día, <span data-v="mes_lic_venta_total_licor|var_pd|var">—</span> frente a octubre completo, aún por debajo de septiembre (<span data-v="mes_lic_venta_total_licor|pd_sep|cop">—</span> por día). Septiembre tuvo un cierre de mes muy fuerte (<span data-v="mes_lic_venta_total_licor|sep|m">—</span> en el mes), que el corte parcial no muestra.</li></ul></div>
+<div class="cr-concl" data-sede="Getsemaní"><h3>Conclusiones · noviembre</h3><ul><li><b>El licor crece</b> a <span data-v="lic_total|nov|m">—</span> (<span data-v="lic_total|var_oct|var">—</span> vs octubre, <span data-v="lic_total|var_prom|var">—</span> vs el promedio de agosto a octubre), con <span data-v="lic_uds|var_oct|var">—</span> de unidades.</li>
+<li><b>Cervezas (<span data-v="lc_cervezas|var_oct|var">—</span>) y cocteles (<span data-v="lc_cocteles|var_oct|var">—</span>)</b> son los que más crecen vs octubre.</li>
+<li><b>El precio por unidad baja</b> a <span data-v="lic_precio|nov|cop">—</span> (<span data-v="lic_precio|var_oct|var">—</span> vs octubre): se vende más volumen a menor precio. El bar del almuerzo crece <span data-v="lf_bar_almuerzo_15_pm|var_oct|var">—</span>.</li>
+<li><b>Cambio de estrategia en noviembre:</b> se bajó el precio de venta de la cerveza (Corona de unos $17.000 a $12.000 en carta) y de los cocteles (de $33.000–$39.000 a unos $28.000), y llegaron los 2x1 del Sunset. El 2x1 Mojito, pensado para rotar ron por el acuerdo comercial con DISTANCO (vigente hasta noviembre), se elimina desde el 24 de noviembre. <b class="cr-hl">La venta de licor crece aun con precios más bajos, así que el aumento viene de más unidades vendidas y de más huéspedes:</b> la venta de licor sube <span data-v="lic_total|var_oct|var">—</span> vs octubre, con <span data-v="lic_uds|var_oct|var">—</span> en unidades, <span data-v="noches|var_oct|var">—</span> en PAX y <span data-v="lic_precio|var_oct|var">—</span> en el precio promedio por unidad.</li>
+<li><b>Mes completo (B):</b> noviembre vende <span data-v="mes_lic_venta_total_licor|pd_nov|cop">—</span> de licor por día, <span data-v="mes_lic_venta_total_licor|var_pd|var">—</span> frente a octubre completo (<span data-v="mes_lic_venta_total_licor|pd_oct|cop">—</span>) y por encima de agosto (<span data-v="mes_lic_venta_total_licor|pd_ago|cop">—</span>), el mejor mes anterior. Por PAX el licor del mes queda en <span data-v="tk_lic|nov|cop">—</span> (<span data-v="tk_lic|var_oct|var">—</span> vs octubre).</li></ul></div>
+
+    <div class="cr-concl cr-ctx" data-sede="Medellín"><h3>Contexto de la sede</h3><ul><li><b>Contexto operativo:</b> la remodelación del bar está en progreso.</li></ul></div>
+<div class="cr-concl cr-ctx" data-sede="San Andrés"><h3>Contexto de la sede</h3><ul><li><b>Contexto operativo del bar:</b> no hay bartender desde mitad de año. La cerveza se vende desde recepción y algunos cocteles se preparan con apoyo de voluntarios, por eso parte de la venta de licor aparece en la tienda de recepción y la de cocteles depende de que haya voluntarios.</li></ul></div>
+
+    <div class="cr-concl"><h3>Conclusiones · avance de diciembre (días 1–13)</h3><ul data-draw="li" data-grupo="dcl_lic"></ul></div>
+  </section>
+
+  <section class="cr-sec" id="s-pasos">
+    <div class="cr-num">Sección 5</div>
+    <h2>Siguientes pasos</h2>
+    <div class="cr-tw" data-sede="Medellín">
+  <table class="cr-t cr-steps">
+    <thead><tr><th>#</th><th>Acción</th><th>Responsable</th><th>Estado</th><th>Impacto en</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td><b>Lanzamiento del User Journey</b><br>Con promociones nuevas de A&amp;B.</td><td></td><td></td><td></td></tr>
+      <tr><td>2</td><td><b>Cambio de carta</b></td><td>Flavia Garlatti</td><td>Fecha de entrega: 3 de diciembre.</td><td></td></tr>
+      <tr><td>3</td><td><b>Impresión de la nueva carta e implementación</b></td><td>Operación</td><td></td><td></td></tr>
+      <tr><td>4</td><td><b>Remodelación del bar</b></td><td></td><td>En progreso.</td><td>Venta de licor (bar).</td></tr>
+      <tr><td>5</td><td><b>Estrategia comercial</b></td><td></td><td>En progreso. Fecha de entrega: 10 de diciembre.</td><td></td></tr>
+      <tr><td>6</td><td><b>Venta de BBQ en el rooftop (noche)</b></td><td></td><td>En pausa desde mediados de noviembre por falta de staff.</td><td></td></tr>
+    </tbody>
+  </table>
+</div>
+<div class="cr-tw" data-sede="Cali">
+  <table class="cr-t cr-steps">
+    <thead><tr><th>#</th><th>Acción</th><th>Responsable</th><th>Estado</th><th>Impacto en</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td><b>Completar equipo A&amp;B</b><br>Formalizar el «encargo» para Camila.</td><td>Fainery + TH</td><td>Vacantes montadas y en proceso de entrevista. Aún no se ha logrado conseguir bartender.</td><td>Oferta completa en las franjas horarias. Producto para toma de fotos y video.</td></tr>
+      <tr><td>2</td><td><b>Compra de Air Fryer</b></td><td>A. Cárdenas</td><td>En proceso con el área de compras desde el 29 de octubre.</td><td>Postre volcán de chocolate.</td></tr>
+      <tr><td>3</td><td><b>Toma de fotos de producto</b></td><td>Fainery</td><td>Pendiente hasta contar con el staff para hacer las producciones.</td><td>Material de comunicación de producto.</td></tr>
+      <tr><td>4</td><td><b>Video para pantallas</b></td><td>MKT</td><td>Pendiente hasta contar con el material (fotos de producto).</td><td>Comunicación de producto.</td></tr>
+      <tr><td>5</td><td><b>Salsa Camp</b></td><td>Flavia Garlatti</td><td>En proceso de definición y costeo de la propuesta para los diferentes paquetes.</td><td>Estrategia de experiencias / revenue / A&amp;B.</td></tr>
+    </tbody>
+  </table>
+</div>
+<p class="cr-empty" data-sede-excluir="Cali|Medellín">Pendiente de definir para esta sede.</p>
+
+  </section>
+
+  <details class="cr-metodo">
+    <summary>Cómo se calcularon las cifras</summary>
+    <ul>
+      <li>Fuente: Excel Colombia_Comparativo_Franjas_AyB (noviembre completo y diciembre hasta el 13-dic), recalculado sede por sede. Grupos A&amp;B: Alimentos, Bebidas Alcohólicas, Bebidas No Alcohólicas, Combos y Eventos.</li>
+      <li>Bloque A: días 1 al 13 de cada mes, de agosto a diciembre (Dic vs Nov y Dic vs promedio Sep–Nov). Bloque B: mes completo; diciembre se compara por promedio diario contra noviembre. Agosto se toma del 1 al 30 porque el POS por horas no trae el 31. Cartagena no trae ventas del 11 al 13-dic: su comparativo de diciembre va del 1 al 10.</li>
+      <li>Las conclusiones de noviembre (Cali y Getsemaní) usan el corte de días 1 al 30; las de diciembre van aparte en cada sección. Las conclusiones de noviembre de las demás sedes quedan en el tablero de trabajo.</li>
+      <li>Franjas (centro Restaurante-Bar): desayuno 6:00 am–12:59 pm · almuerzo 1:00–4:59 pm · cena/noche 5:00 pm al cierre. El horario de desayuno, y por lo tanto el inicio del almuerzo, es el de cada sede.</li>
+      <li>Venta neta de desayunos: VENTAS COL, después de descuentos. Los desayunos prepagados («Pre.») salen en $0 en el POS y se valoran con el precio de cada sede sin impuesto (precio ÷ 1,08): Bogotá $24.000 (desde el 11-dic, $25.000: promedio entre venta directa $20.000 y OTAs $30.000) · Cali $20.000 (prepagados e incluidos, desde diciembre; hasta noviembre al precio normal de cada plato) · Cartagena $24.000 · Getsemaní $24.000 · Guatapé $22.000 · Medellín $24.000 · San Andrés $20.000 · Santa Marta $22.000 · Tayrona $24.000 · Salento pendiente. Los desayunos incluidos en la tarifa («Inclu.») se cuentan en unidades pero van a $0: sus ingresos no ingresan como venta de A&amp;B.</li>
+      <li>Desayunos sin cortesías. Recepción (tienda) se muestra aparte porque no tiene hora útil. PAX = huéspedes (hoja OCUPACION).</li>
+    </ul>
+  </details>
+</div>
+<script src="datos.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
